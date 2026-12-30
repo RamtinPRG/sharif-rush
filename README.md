@@ -1,20 +1,90 @@
-# sharif_rush
+# Sharif Rush
 
-A new Flutter project.
+Sharif Rush is an original portrait-mode, three-lane endless runner built in
+Flutter with Flame for the mobile game assignment. A student runs through a
+stylized Sharif University campus while a campus security guard follows behind.
 
-## Getting Started
+## How to play
 
-This project is a starting point for a Flutter application.
+- Tap **Play** to begin in the center lane with three lives.
+- Swipe left or right to move one lane. Repeated swipes cannot move the runner
+  beyond the outer lanes.
+- Avoid cones, crates and trash bins. Pick up campus items to earn coins.
+- An unprotected obstacle hit costs one life; the runner briefly blinks while
+  invulnerable. Losing all three lives ends the run.
+- Pick up a turquoise shield to block one otherwise damaging hit.
+- Tap the pause icon (or Android Back) to freeze the game. Backgrounding also
+  pauses it; after returning, tap **Resume** explicitly.
+- Restart from the pause or game-over menu for a new run.
 
-A few resources to get you started if this is your first Flutter project:
+The score measures distance, not coins. The game-over screen displays the final
+score and earned coins, and the menu displays the permanent best score and coin
+balance. Ending or explicitly abandoning a run banks its earnings exactly once.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Build and run
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Use a Flutter SDK with Dart compatible with the project's `pubspec.yaml`
+(Dart ^3.14.0), an Android SDK, and JDK 17. Dependencies and their resolved
+versions are declared in `pubspec.yaml` and `pubspec.lock`.
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter run
+```
+
+For the Android submission build:
+
+```bash
+flutter build apk --release
+```
+
+The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
+The release build uses the Android debug signing configuration for assignment
+testing, not a production distribution key. Network access may be required to
+fetch build dependencies, but not to play the installed game.
+
+## Project structure
+
+| Location | Responsibility |
+| --- | --- |
+| `lib/main.dart` | Load the permanent profile and launch the app. |
+| `lib/app/` | Four game states, transitions, HUD, menus and swipe gestures. |
+| `lib/game/sharif_rush_game.dart` | Flame lifecycle, component updates and simulation loop. |
+| `lib/game/core/` | Lane movement, normalized geometry, speed, run state and profile model. |
+| `lib/game/systems/` | Collision resolution, controlled random spawning and difficulty. |
+| `lib/game/components/` | Player, chaser, track, scenery, hazards, collectibles and effects. |
+| `lib/game/art/` | Shared local sprite loading and rendering helpers. |
+| `lib/services/` | Local profile persistence and platform audio interface. |
+| `assets/images/campus/` | Original campus artwork. |
+| `android/app/src/main/` | Portrait Android activity and offline SoundPool audio. |
+| `test/` | Model, system, collision integration and widget tests. |
+
+## Movement and collisions
+
+The game uses three equally spaced lane centers derived from the viewport.
+The player moves smoothly toward the selected lane rather than teleporting.
+Forward movement is simulated by scrolling the world toward the runner.
+The Flame update loop subdivides frames into steps of at most 1/60 second
+and limits catch-up to 0.25 seconds.
+
+Collisions use centered axis-aligned bounding boxes scaled to 85% of logical
+component dimensions. Contacts are resolved once per object, even if Flame
+defers removal. Collectibles remain available during damage invulnerability.
+A collected item is removed, whereas an obstacle remains visible until it
+scrolls offscreen. Each run starts with a fresh world and center lane.
+
+## Collectible values
+
+| Item | Coins |
+| --- | ---: |
+| Notes | 5 |
+| Book | 10 |
+| Coffee | 15 |
+| Phone | 20 |
+| Laptop | 30 |
+| Student card | 50 |
 
 ## Gameplay tuning
 
@@ -51,3 +121,30 @@ by simulation time and stop when the run is paused or ended.
 
 Short offline audio cues are played by Android SoundPool through a Flutter
 method channel. The game continues if audio is unavailable.
+
+## State and persistence
+
+The four states are menu, playing, paused and game over. Playing can be paused
+and resumed; losing the last life while playing transitions to game over. Restart creates a new run; returning to the main menu removes
+the old game. While paused, the engine and simulation are stopped, including
+the invulnerability timer, distance, difficulty and spawn schedule.
+
+`ProfileStore` uses SharedPreferences to store best score and total coins
+together in a JSON record under `sharif_rush.profile.v1`. Saves are serialized
+and a failed write produces a warning instead of preventing play. Temporary
+run data is not persisted; an in-progress run killed by the operating system
+is not restored.
+
+## Art and audio
+
+See [asset credits](assets/CREDITS.md). All campus sprites and audio cues
+were generated for this project; the buildings are stylized fictional campus
+architecture. The pursuer follows the runner decoratively and approaches as
+lives decrease. The runner and chaser use a lightweight mirrored running cycle,
+not a full multi-frame animation atlas. Audio is supported on Android; the
+game remains playable without audio.
+
+## Acceptance checks
+
+Run the automated tests and complete the device checks in
+[docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) before submitting.

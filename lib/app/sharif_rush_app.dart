@@ -139,13 +139,31 @@ class _SharifRushAppState extends State<SharifRushApp>
       title: 'Sharif Rush',
       header: SizedBox(
         height: 112,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset('assets/images/campus/chaser.png', width: 52),
-            Image.asset('assets/images/campus/runner.png', width: 66),
-            Image.asset('assets/images/campus/tree.png', width: 65),
-          ],
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                'assets/images/campus/chaser.png',
+                width: 52,
+                height: 112,
+                fit: BoxFit.contain,
+              ),
+              Image.asset(
+                'assets/images/campus/runner.png',
+                width: 66,
+                height: 112,
+                fit: BoxFit.contain,
+              ),
+              Image.asset(
+                'assets/images/campus/tree.png',
+                width: 65,
+                height: 112,
+                fit: BoxFit.contain,
+              ),
+            ],
+          ),
         ),
       ),
       children: [

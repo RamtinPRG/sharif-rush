@@ -21,3 +21,13 @@ Original arcade sound cues were generated with OpenAI Sound, then trimmed,
 volume-adjusted and exported as short local WAV clips in the Android raw
 resources directory. The shield badge and visual feedback are original
 procedurally drawn game artwork. No existing game soundtrack is used.
+
+## Source links
+
+- Campus sprite atlas: [OpenAI ChatGPT image generation](https://chatgpt.com/).
+- Original sound effects: [OpenAI Sound via ChatGPT](https://chatgpt.com/).
+
+These generated assets were created for use in this assignment, not copied from
+an existing game or downloaded from a stock asset library. There is no separate
+third-party asset-pack license to attribute. Framework dependencies retain
+their own licenses; this statement does not grant a license to the whole project.

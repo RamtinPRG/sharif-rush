@@ -6,6 +6,18 @@ import 'package:sharif_rush/game/core/player_profile.dart';
 import 'package:sharif_rush/game/sharif_rush_game.dart';
 
 void main() {
+  testWidgets('Main menu fits a narrow portrait viewport', (tester) async {
+    tester.view.physicalSize = const Size(260, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const SharifRushApp());
+    await tester.pump();
+    expect(find.text('Play'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Main menu starts, pauses and resumes a run', (tester) async {
     await tester.pumpWidget(const SharifRushApp());
 

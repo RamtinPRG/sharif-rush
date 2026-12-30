@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sharif_rush/game/core/item_types.dart';
 import 'package:sharif_rush/game/core/track_geometry.dart';
+import 'package:sharif_rush/game/core/world_motion.dart';
 import 'package:sharif_rush/game/systems/difficulty_system.dart';
 import 'package:sharif_rush/game/systems/spawn_system.dart';
 
@@ -60,6 +61,49 @@ void main() {
     final spawner = SpawnSystem(random: Random(1));
     expect(spawner.advance(10, speed: 0.55), isNotNull);
     expect(spawner.advance(0, speed: 0.55), isNull);
+  });
+
+  test('Two minutes of accelerating spawns preserve all safety rules', () {
+    final spawner = SpawnSystem(random: Random(17));
+    final motion = WorldMotion();
+    const dt = 1 / 60;
+    double distance = 0;
+    double? previousRow;
+    var rows = 0;
+
+    for (var frame = 0; frame < 120 * 60; frame++) {
+      final speed = motion.speed;
+      expect(speed, lessThanOrEqualTo(DifficultySystem.maximumSpeed));
+      distance += speed * dt;
+      motion.advance(dt);
+      final pattern = spawner.advance(dt, speed: speed);
+      if (pattern == null) continue;
+
+      rows++;
+      expect(pattern.obstacles.length, inInclusiveRange(1, 2));
+      expect(pattern.obstacles.containsKey(pattern.collectibleLane), isFalse);
+      expect(pattern.isShield, rows % SpawnSystem.shieldEveryRows == 0);
+      if (previousRow != null) {
+        final gap = distance - previousRow;
+        expect(
+          gap + 1e-9,
+          greaterThanOrEqualTo(DifficultySystem.minimumRowDistance),
+        );
+        final safeTime =
+            (gap - DifficultySystem.verticalClearance) /
+            DifficultySystem.maximumSpeed;
+        expect(
+          safeTime + 1e-9,
+          greaterThanOrEqualTo(
+            DifficultySystem.twoLaneChangeTime +
+                DifficultySystem.reactionMargin,
+          ),
+        );
+      }
+      previousRow = distance;
+    }
+    expect(rows, greaterThan(90));
+    expect(motion.speed, DifficultySystem.maximumSpeed);
   });
 
   test('Collectible values follow the assignment examples', () {

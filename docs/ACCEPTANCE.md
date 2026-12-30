@@ -1,0 +1,62 @@
+# Assignment acceptance checklist
+
+This is a test procedure, not a claim that tests have passed. Check boxes after
+observing each result on the final release candidate. Prefer a physical Android
+phone; an emulator is useful for additional screen sizes.
+
+## Automated checks
+
+From the repository root:
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --release
+```
+
+- [ ] Analyzer completes without errors.
+- [ ] All tests pass, including the collision integration tests and seeded
+  two-minute spawn simulation.
+- [ ] Release APK builds and installs successfully.
+
+## Device checks
+
+| Done | Scenario | Expected result |
+| --- | --- | --- |
+| [ ] | Launch and tap Play | Portrait campus track, three lives, zero coins; score starts at zero and rises during play. |
+| [ ] | Swipe left and right | One lane transition per gesture; player starts in center. |
+| [ ] | Keep swiping outward | Player stays inside the leftmost/rightmost lane. |
+| [ ] | Hit an obstacle without a shield | Exactly one life is lost and damage feedback appears. |
+| [ ] | Remain in the same obstacle or touch another within the damage window | No additional life is lost while invulnerable (1.5 seconds of active play). |
+| [ ] | Hit another obstacle after the damage window | One more life is lost. |
+| [ ] | Intercept a collectible | It disappears; the coin counter increases exactly once. |
+| [ ] | Check different collectible types | Values follow the README table; coin pickup does not directly increase the distance score. |
+| [ ] | Continue playing for a minute or longer | Speed increases then caps; automated test verifies the exact cap of 0.90 screen heights/s. |
+| [ ] | Observe successive obstacle rows | No full-width blockade; each row offers a free lane and a collectible or shield. Automated tests verify the minimum safe gap. |
+| [ ] | Pause mid-run for several seconds | Track, runner, chaser, obstacle positions, score, coins and timers freeze. Swipes are ignored. |
+| [ ] | Tap Resume | Same run continues; existing positions, lives and coins are retained. |
+| [ ] | Background the game, then reopen | Pause overlay appears and stays until explicitly resumed. |
+| [ ] | Android Back during gameplay | Pauses; pressing Back again while paused does not resume or abandon the run. |
+| [ ] | Reach zero lives | Game over appears; final score and earned coins match the run; simulation stops. |
+| [ ] | Tap Play again (and also try Restart from pause) | New world, center lane, three lives, zero score and zero run coins; previous earnings are banked once. |
+| [ ] | Return to menu, then close and reopen app | Best score and total coins are retained, including across two completed runs. |
+| [ ] | Collect a shield, then hit an obstacle | Shield disappears from HUD; lives remain unchanged for the blocked collision. Next damaging hit costs one life. |
+| [ ] | Test different device widths | Menu actions, HUD and three lanes remain visible and usable; no clipping or horizontal overflow. |
+| [ ] | Turn on airplane mode and start a run | The installed game, local graphics, audio and profile saving work offline. |
+| [ ] | Play with sound enabled | Pickup, shield and damage cues play; missing audio never prevents gameplay. |
+
+Some scenarios (especially contacts during the invulnerability window) may be
+difficult to reproduce on demand in a random live run. The deterministic
+collision tests cover these exact cases in addition to device playtesting.
+
+## Before packaging
+
+- [ ] Verify asset credits and README describe the implementation accurately.
+- [ ] Verify the repository has the latest committed version and no missing
+  tracked assets or lockfile.
+- [ ] Record a demonstration no longer than 60 seconds showing gameplay,
+  controls, a pickup, damage, pause/resume and game over.
+- [ ] Prepare the release APK and cleaned source archive.
+- [ ] Confirm the GitHub and video links are accessible to the grader.
+- [ ] Submit the required file(s) and links through Quera.
