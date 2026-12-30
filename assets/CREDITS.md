@@ -14,3 +14,10 @@ reproductions. No real person's likeness is intended.
 
 The road, walking paths, HUD, signs and gameplay logic are rendered in
 Flutter/Flame. The sprites are bundled locally, so the game works offline.
+
+## Sound effects
+
+Original arcade sound cues were generated with OpenAI Sound, then trimmed,
+volume-adjusted and exported as short local WAV clips in the Android raw
+resources directory. The shield badge and visual feedback are original
+procedurally drawn game artwork. No existing game soundtrack is used.

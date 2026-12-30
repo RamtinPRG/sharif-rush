@@ -7,11 +7,13 @@ class GameMenuPanel extends StatelessWidget {
     required this.title,
     required this.children,
     this.overlay = false,
+    this.header,
   });
 
   final String title;
   final List<Widget> children;
   final bool overlay;
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +26,13 @@ class GameMenuPanel extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 360),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: const Color(0xFF293B43),
-                borderRadius: BorderRadius.circular(20),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF365157), Color(0xFF22333D)],
+                ),
+                border: Border.all(color: const Color(0x5572C2B0)),
+                borderRadius: BorderRadius.circular(24),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(24),
@@ -33,6 +40,10 @@ class GameMenuPanel extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (header != null) ...[
+                      header!,
+                      const SizedBox(height: 12),
+                    ],
                     Text(
                       title,
                       textAlign: TextAlign.center,

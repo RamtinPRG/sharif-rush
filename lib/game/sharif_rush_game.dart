@@ -1,15 +1,19 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/game.dart';
 
+import '../services/game_audio.dart';
 import 'art/campus_art.dart';
 import 'components/campus_scenery_component.dart';
 import 'components/chaser_component.dart';
 import 'components/collectible_component.dart';
+import 'components/feedback_burst.dart';
 import 'components/obstacle_component.dart';
 import 'components/player_component.dart';
 import 'components/scrolling_entity.dart';
+import 'components/shield_component.dart';
 import 'components/track_component.dart';
 import 'core/lane_movement.dart';
 import 'core/run_session.dart';
@@ -39,6 +43,7 @@ class SharifRushGame extends FlameGame {
   void pauseRun() {
     _runActive = false;
     pauseEngine();
+    unawaited(GameAudio.stopAll());
   }
 
   void resumeRun() {
@@ -99,6 +104,7 @@ class SharifRushGame extends FlameGame {
         player: player,
         entities: children.whereType<ScrollingEntity>(),
         session: session,
+        onEvent: _onCollisionEvent,
       );
     }
 
@@ -118,13 +124,21 @@ class SharifRushGame extends FlameGame {
           type: entry.value,
           sprite: art.obstacle(entry.value),
         ),
-      CollectibleComponent(
-        lane: pattern.collectibleLane,
-        motion: motion,
-        type: pattern.collectible,
-        sprite: art.collectible(pattern.collectible),
-      ),
+      if (pattern.isShield)
+        ShieldComponent(lane: pattern.collectibleLane, motion: motion)
+      else
+        CollectibleComponent(
+          lane: pattern.collectibleLane,
+          motion: motion,
+          type: pattern.collectible,
+          sprite: art.collectible(pattern.collectible),
+        ),
     ]);
+  }
+
+  void _onCollisionEvent(CollisionEvent event) {
+    add(FeedbackBurst(event, math.max(12.0, player.size.x * 0.75)));
+    unawaited(GameAudio.play(event.kind));
   }
 
   void moveLeft() {

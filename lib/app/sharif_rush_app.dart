@@ -137,6 +137,17 @@ class _SharifRushAppState extends State<SharifRushApp>
   Widget _mainMenu() {
     return GameMenuPanel(
       title: 'Sharif Rush',
+      header: SizedBox(
+        height: 112,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset('assets/images/campus/chaser.png', width: 52),
+            Image.asset('assets/images/campus/runner.png', width: 66),
+            Image.asset('assets/images/campus/tree.png', width: 65),
+          ],
+        ),
+      ),
       children: [
         Text(
           'Best score: ${_flow.profile.bestScore}',
@@ -150,7 +161,7 @@ class _SharifRushAppState extends State<SharifRushApp>
         if (_flow.saveFailed) _storageWarning(),
         ElevatedButton(onPressed: _flow.start, child: const Text('Play')),
         const Text(
-          'Swipe left or right to dodge obstacles and collect items.',
+          'Swipe left or right to dodge obstacles, collect items and grab shields.',
           textAlign: TextAlign.center,
         ),
       ],

@@ -39,3 +39,15 @@ and conservative vertical hitbox/mounting clearance at maximum speed.
 The interval naturally shortens as speed increases, while the minimum
 spatial gap remains constant. Actual fairness also depends on player inputs
 and device performance, so playtesting is necessary.
+
+### Shield power-up and feedback
+
+Every fifth obstacle row has a shield in its free lane instead of a coin
+collectible. A shield absorbs exactly one otherwise damaging collision;
+it does not stack, and it does not consume a charge during ordinary
+post-damage invulnerability. The HUD and turquoise ring indicate a
+held shield. Gameplay effects and the mirrored running cycle are driven
+by simulation time and stop when the run is paused or ended.
+
+Short offline audio cues are played by Android SoundPool through a Flutter
+method channel. The game continues if audio is unavailable.

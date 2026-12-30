@@ -32,7 +32,8 @@ class RunHud extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: const Color(0xE6202C34),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: const Color(0x4472C2B0)),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -49,6 +50,8 @@ class RunHud extends StatelessWidget {
                               'Coins: ${session.coins}',
                               const Color(0xFFF6D55D),
                             ),
+                            if (session.hasShield)
+                              _stat('Shield ready', const Color(0xFF8AFFF0)),
                           ],
                         ),
                       ),

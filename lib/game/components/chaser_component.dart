@@ -21,6 +21,7 @@ class ChaserComponent extends PositionComponent {
   final Sprite sprite;
   TrackGeometry _track = const TrackGeometry(0, 0);
   double _lane = 1;
+  double _runTime = 0.15;
   double _normalizedY = 0.93;
 
   @override
@@ -35,6 +36,7 @@ class ChaserComponent extends PositionComponent {
   @override
   void update(double dt) {
     super.update(dt);
+    _runTime += dt;
     // Follow the runner with a little delay rather than snapping lanes.
     final blend = math.min(1.0, dt * 5);
     _lane += (movement.lanePosition - _lane) * blend;
@@ -51,7 +53,7 @@ class ChaserComponent extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    drawSpriteFitted(
+    drawRunningSprite(
       canvas,
       sprite,
       Rect.fromCenter(
@@ -59,6 +61,7 @@ class ChaserComponent extends PositionComponent {
         width: size.x,
         height: size.y * 1.35,
       ),
+      _runTime,
     );
   }
 }

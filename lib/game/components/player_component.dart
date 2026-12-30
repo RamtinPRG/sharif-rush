@@ -16,6 +16,8 @@ class PlayerComponent extends PositionComponent {
   final LaneMovement movement;
   final RunSession session;
   final Sprite? sprite;
+  double _runTime = 0;
+  final Paint _shieldPaint = Paint()..style = PaintingStyle.stroke;
   TrackGeometry _track = const TrackGeometry(0, 0);
   final Paint _bodyPaint = Paint()..color = const Color(0xFF71BCE5);
   final Paint _backpackPaint = Paint()..color = const Color(0xFFE9B85B);
@@ -34,6 +36,7 @@ class PlayerComponent extends PositionComponent {
   void update(double dt) {
     super.update(dt);
     movement.update(dt);
+    _runTime += dt;
     _syncPosition();
   }
 
@@ -46,6 +49,19 @@ class PlayerComponent extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
+    if (session.hasShield) {
+      _shieldPaint
+        ..color = const Color(0xCC8AFFF0)
+        ..strokeWidth = math.max(1.5, size.x * 0.06);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(size.x / 2, size.y / 2),
+          width: size.x * 1.3,
+          height: size.y * 1.45,
+        ),
+        _shieldPaint,
+      );
+    }
     // Blink during invulnerability, without changing collision geometry.
     if (session.isInvulnerable &&
         (session.invulnerabilityRemaining * 12).floor().isOdd) {
@@ -54,7 +70,7 @@ class PlayerComponent extends PositionComponent {
 
     final artwork = sprite;
     if (artwork != null) {
-      drawSpriteFitted(
+      drawRunningSprite(
         canvas,
         artwork,
         Rect.fromCenter(
@@ -62,6 +78,7 @@ class PlayerComponent extends PositionComponent {
           width: size.x,
           height: size.y * 1.35,
         ),
+        _runTime,
       );
       return;
     }

@@ -64,3 +64,20 @@ void drawSpriteFitted(Canvas canvas, Sprite sprite, Rect box) {
     anchor: Anchor.center,
   );
 }
+
+/// Lightweight two-pose running cycle: mirror the stride, bob and lean.
+/// Only the artwork changes; the component's collision box is stationary.
+void drawRunningSprite(Canvas canvas, Sprite sprite, Rect box, double time) {
+  final phase = time * math.pi * 6.4;
+  final bob = math.sin(phase * 2) * box.height * 0.025;
+  canvas.save();
+  canvas.translate(box.center.dx, box.center.dy + bob);
+  canvas.rotate(math.sin(phase) * 0.045);
+  if (math.sin(phase) < 0) canvas.scale(-1, 1);
+  drawSpriteFitted(
+    canvas,
+    sprite,
+    Rect.fromCenter(center: Offset.zero, width: box.width, height: box.height),
+  );
+  canvas.restore();
+}

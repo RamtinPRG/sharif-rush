@@ -10,11 +10,13 @@ class SpawnPattern {
     required Map<int, ObstacleType> obstacles,
     required this.collectibleLane,
     required this.collectible,
+    this.isShield = false,
   }) : obstacles = Map.unmodifiable(obstacles);
 
   final Map<int, ObstacleType> obstacles;
   final int collectibleLane;
   final CollectibleType collectible;
+  final bool isShield;
 }
 
 /// Produces controlled random rows at a safe minimum spatial interval.
@@ -22,11 +24,13 @@ class SpawnSystem {
   SpawnSystem({Random? random}) : _random = random ?? Random();
 
   static const double firstSpawnDelay = 0.25;
+  static const int shieldEveryRows = 5;
 
   final Random _random;
   double _remaining = firstSpawnDelay;
   double _distanceSinceRow = 0;
   bool _hasSpawned = false;
+  int _rowCount = 0;
 
   SpawnPattern? advance(double dt, {required double speed}) {
     if (!_hasSpawned) {
@@ -60,7 +64,9 @@ class SpawnSystem {
       }
     }
 
+    _rowCount++;
     return SpawnPattern(
+      isShield: _rowCount % shieldEveryRows == 0,
       obstacles: obstacles,
       collectibleLane: freeLanes[_random.nextInt(freeLanes.length)],
       collectible: CollectibleType
