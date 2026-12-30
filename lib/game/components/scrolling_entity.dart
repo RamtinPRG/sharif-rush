@@ -21,6 +21,16 @@ abstract class ScrollingEntity extends PositionComponent {
 
   TrackGeometry _track = const TrackGeometry(0, 0);
   double _normalizedY = -0.12;
+  bool _contactHandled = false;
+
+  bool get contactHandled => _contactHandled;
+
+  /// A contact is claimed immediately, even if Flame defers removal.
+  bool claimContact() {
+    if (_contactHandled) return false;
+    _contactHandled = true;
+    return true;
+  }
 
   @override
   void onGameResize(Vector2 size) {

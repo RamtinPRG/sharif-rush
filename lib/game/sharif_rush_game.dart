@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/game.dart';
@@ -5,9 +6,12 @@ import 'package:flame/game.dart';
 import 'components/collectible_component.dart';
 import 'components/obstacle_component.dart';
 import 'components/player_component.dart';
+import 'components/scrolling_entity.dart';
 import 'components/track_component.dart';
 import 'core/lane_movement.dart';
+import 'core/run_session.dart';
 import 'core/world_motion.dart';
+import 'systems/collision_system.dart';
 import 'systems/spawn_system.dart';
 
 /// The root of the Flame component tree and the game's update/render loop.
@@ -15,6 +19,9 @@ class SharifRushGame extends FlameGame {
   final LaneMovement movement = LaneMovement();
   final WorldMotion motion = WorldMotion();
   final SpawnSystem spawnSystem = SpawnSystem();
+  final RunSession session = RunSession();
+  final CollisionSystem collisionSystem = CollisionSystem();
+  late final PlayerComponent player = PlayerComponent(movement, session);
 
   @override
   Color backgroundColor() => const Color(0xFF202C34);
@@ -22,12 +29,44 @@ class SharifRushGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    await addAll([TrackComponent(motion), PlayerComponent(movement)]);
+    await addAll([TrackComponent(motion), player]);
   }
 
   @override
   void update(double dt) {
+    if (session.isGameOver) return;
+
+    // Smaller simulation steps reduce tunneling during slow frames.
+    // Limit catch-up to avoid a giant jump after a long application stall.
+    var remaining = math.min(dt, 0.25);
+    if (remaining <= 0) {
+      super.update(0);
+      return;
+    }
+
+    while (remaining > 0 && !session.isGameOver) {
+      final step = math.min(remaining, 1 / 60);
+      _updateStep(step);
+      remaining -= step;
+    }
+  }
+
+  void _updateStep(double dt) {
+    session.advance(dt);
     super.update(dt);
+
+    if (player.isMounted) {
+      collisionSystem.resolve(
+        player: player,
+        entities: children.whereType<ScrollingEntity>(),
+        session: session,
+      );
+    }
+
+    if (session.isGameOver) {
+      pauseEngine();
+      return;
+    }
 
     final pattern = spawnSystem.advance(dt);
     if (pattern == null) return;
@@ -43,7 +82,11 @@ class SharifRushGame extends FlameGame {
     ]);
   }
 
-  void moveLeft() => movement.moveBy(-1);
+  void moveLeft() {
+    if (!session.isGameOver) movement.moveBy(-1);
+  }
 
-  void moveRight() => movement.moveBy(1);
+  void moveRight() {
+    if (!session.isGameOver) movement.moveBy(1);
+  }
 }

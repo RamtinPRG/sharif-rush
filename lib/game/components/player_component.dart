@@ -4,12 +4,15 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../core/lane_movement.dart';
+import '../core/run_session.dart';
 import '../core/track_geometry.dart';
 
 class PlayerComponent extends PositionComponent {
-  PlayerComponent(this.movement) : super(anchor: Anchor.center, priority: 1);
+  PlayerComponent(this.movement, this.session)
+    : super(anchor: Anchor.center, priority: 1);
 
   final LaneMovement movement;
+  final RunSession session;
   TrackGeometry _track = const TrackGeometry(0, 0);
   final Paint _bodyPaint = Paint()..color = const Color(0xFF71BCE5);
   final Paint _backpackPaint = Paint()..color = const Color(0xFFE9B85B);
@@ -40,6 +43,12 @@ class PlayerComponent extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
+    // Blink during invulnerability, without changing collision geometry.
+    if (session.isInvulnerable &&
+        (session.invulnerabilityRemaining * 12).floor().isOdd) {
+      return;
+    }
+
     // Placeholder artwork; the movement and collision geometry can remain
     // unchanged when this is replaced by a sprite.
     canvas.drawRRect(

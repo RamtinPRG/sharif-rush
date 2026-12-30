@@ -2,6 +2,7 @@ import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/sharif_rush_game.dart';
+import 'run_hud.dart';
 
 class SharifRushApp extends StatefulWidget {
   const SharifRushApp({super.key});
@@ -38,6 +39,12 @@ class _SharifRushAppState extends State<SharifRushApp> {
   }
 
   @override
+  void dispose() {
+    _game.session.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Sharif Rush',
@@ -45,11 +52,14 @@ class _SharifRushAppState extends State<SharifRushApp> {
       home: Scaffold(
         backgroundColor: const Color(0xFF202C34),
         body: SafeArea(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: _onDragStart,
-            onHorizontalDragUpdate: _onDragUpdate,
-            child: GameWidget<SharifRushGame>(game: _game),
+          child: RunHud(
+            session: _game.session,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: _onDragStart,
+              onHorizontalDragUpdate: _onDragUpdate,
+              child: GameWidget<SharifRushGame>(game: _game),
+            ),
           ),
         ),
       ),
