@@ -6,14 +6,15 @@ import '../core/track_geometry.dart';
 import '../core/world_motion.dart';
 
 class TrackComponent extends Component {
-  TrackComponent(this.motion);
+  TrackComponent(this.motion) : super(priority: -20);
 
   final WorldMotion motion;
   TrackGeometry _track = const TrackGeometry(0, 0);
   double _scrollPhase = 0;
 
-  final Paint _groundPaint = Paint()..color = const Color(0xFF63886A);
-  final Paint _roadPaint = Paint()..color = const Color(0xFF454E58);
+  final Paint _groundPaint = Paint()..color = const Color(0xFF78975F);
+  final Paint _pathPaint = Paint()..color = const Color(0xFFC9BCA4);
+  final Paint _roadPaint = Paint()..color = const Color(0xFF535A60);
   final Paint _curbPaint = Paint()..color = const Color(0xFFD8CCB4);
   final Paint _linePaint = Paint()..color = const Color(0xFFE5E1D8);
 
@@ -39,6 +40,16 @@ class TrackComponent extends Component {
       _groundPaint,
     );
     final curbWidth = track.width * 0.012;
+    final pathWidth = track.width * 0.035;
+    canvas.drawRect(
+      Rect.fromLTRB(
+        track.roadLeft - curbWidth - pathWidth,
+        0,
+        track.roadRight + curbWidth + pathWidth,
+        track.height,
+      ),
+      _pathPaint,
+    );
     canvas.drawRect(
       Rect.fromLTRB(
         track.roadLeft - curbWidth,

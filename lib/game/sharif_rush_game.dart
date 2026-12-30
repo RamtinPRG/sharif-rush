@@ -3,6 +3,9 @@ import 'dart:ui';
 
 import 'package:flame/game.dart';
 
+import 'art/campus_art.dart';
+import 'components/campus_scenery_component.dart';
+import 'components/chaser_component.dart';
 import 'components/collectible_component.dart';
 import 'components/obstacle_component.dart';
 import 'components/player_component.dart';
@@ -27,7 +30,8 @@ class SharifRushGame extends FlameGame {
   final SpawnSystem spawnSystem = SpawnSystem();
   final RunSession session = RunSession();
   final CollisionSystem collisionSystem = CollisionSystem();
-  late final PlayerComponent player = PlayerComponent(movement, session);
+  late final CampusArt art;
+  late final PlayerComponent player;
   bool _runActive = true;
 
   bool get isRunActive => _runActive;
@@ -49,7 +53,18 @@ class SharifRushGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    await addAll([TrackComponent(motion), player]);
+    art = await CampusArt.load((path) => images.load(path));
+    player = PlayerComponent(movement, session, sprite: art['runner']);
+    await addAll([
+      TrackComponent(motion),
+      CampusSceneryComponent(motion, art),
+      player,
+      ChaserComponent(
+        movement: movement,
+        session: session,
+        sprite: art['chaser'],
+      ),
+    ]);
   }
 
   @override
@@ -97,11 +112,17 @@ class SharifRushGame extends FlameGame {
 
     addAll([
       for (final entry in pattern.obstacles.entries)
-        ObstacleComponent(lane: entry.key, motion: motion, type: entry.value),
+        ObstacleComponent(
+          lane: entry.key,
+          motion: motion,
+          type: entry.value,
+          sprite: art.obstacle(entry.value),
+        ),
       CollectibleComponent(
         lane: pattern.collectibleLane,
         motion: motion,
         type: pattern.collectible,
+        sprite: art.collectible(pattern.collectible),
       ),
     ]);
   }

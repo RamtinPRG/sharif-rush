@@ -9,12 +9,10 @@ import '../game/sharif_rush_game.dart';
 /// Owns the current run and all application-level state transitions.
 class GameFlowController extends ChangeNotifier {
   GameFlowController({
-    PlayerProfile profile = const PlayerProfile(),
-    Future<void> Function(PlayerProfile)? persistProfile,
+    this._profile = const PlayerProfile(),
+    this._persistProfile,
     bool storageUnavailable = false,
-  }) : _profile = profile,
-       _persistProfile = persistProfile,
-       _saveFailed = storageUnavailable;
+  }) : _saveFailed = storageUnavailable;
 
   GameStatus _status = GameStatus.menu;
   PlayerProfile _profile;

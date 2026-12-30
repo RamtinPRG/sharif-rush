@@ -3,16 +3,19 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 
+import '../art/campus_art.dart';
+
 import '../core/lane_movement.dart';
 import '../core/run_session.dart';
 import '../core/track_geometry.dart';
 
 class PlayerComponent extends PositionComponent {
-  PlayerComponent(this.movement, this.session)
+  PlayerComponent(this.movement, this.session, {this.sprite})
     : super(anchor: Anchor.center, priority: 1);
 
   final LaneMovement movement;
   final RunSession session;
+  final Sprite? sprite;
   TrackGeometry _track = const TrackGeometry(0, 0);
   final Paint _bodyPaint = Paint()..color = const Color(0xFF71BCE5);
   final Paint _backpackPaint = Paint()..color = const Color(0xFFE9B85B);
@@ -49,8 +52,21 @@ class PlayerComponent extends PositionComponent {
       return;
     }
 
-    // Placeholder artwork; the movement and collision geometry can remain
-    // unchanged when this is replaced by a sprite.
+    final artwork = sprite;
+    if (artwork != null) {
+      drawSpriteFitted(
+        canvas,
+        artwork,
+        Rect.fromCenter(
+          center: Offset(size.x / 2, size.y / 2),
+          width: size.x,
+          height: size.y * 1.35,
+        ),
+      );
+      return;
+    }
+
+    // Geometric fallback for isolated component tests.
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(0, 0, size.x, size.y),

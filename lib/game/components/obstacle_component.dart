@@ -1,5 +1,9 @@
 import 'dart:ui';
 
+import 'package:flame/sprite.dart';
+
+import '../art/campus_art.dart';
+
 import '../core/item_types.dart';
 import 'scrolling_entity.dart';
 
@@ -8,15 +12,31 @@ class ObstacleComponent extends ScrollingEntity {
     required super.lane,
     required super.motion,
     required this.type,
+    this.sprite,
   }) : super(widthFactor: 0.66, heightRatio: 0.9);
 
   final ObstacleType type;
+  final Sprite? sprite;
   final Paint _paint = Paint();
 
   @override
   void render(Canvas canvas) {
     final w = size.x;
     final h = size.y;
+
+    final artwork = sprite;
+    if (artwork != null) {
+      drawSpriteFitted(
+        canvas,
+        artwork,
+        Rect.fromCenter(
+          center: Offset(w / 2, h / 2),
+          width: w,
+          height: h * 1.25,
+        ),
+      );
+      return;
+    }
 
     switch (type) {
       case ObstacleType.cone:

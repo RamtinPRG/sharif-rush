@@ -1,5 +1,9 @@
 import 'dart:ui';
 
+import 'package:flame/sprite.dart';
+
+import '../art/campus_art.dart';
+
 import '../core/item_types.dart';
 import 'scrolling_entity.dart';
 
@@ -8,9 +12,11 @@ class CollectibleComponent extends ScrollingEntity {
     required super.lane,
     required super.motion,
     required this.type,
+    this.sprite,
   }) : super(widthFactor: 0.4, heightRatio: 1);
 
   final CollectibleType type;
+  final Sprite? sprite;
   final Paint _paint = Paint();
 
   int get coinValue => type.coinValue;
@@ -21,7 +27,16 @@ class CollectibleComponent extends ScrollingEntity {
     final h = size.y;
     final center = Offset(w / 2, h / 2);
 
-    // High-contrast placeholder badges, replaced by campus-item sprites later.
+    final artwork = sprite;
+    if (artwork != null) {
+      // A subtle halo identifies the collectible and its interaction area.
+      _paint.color = const Color(0x55F6D55D);
+      canvas.drawCircle(center, w * 0.62, _paint);
+      drawSpriteFitted(canvas, artwork, Rect.fromLTWH(0, 0, w, h));
+      return;
+    }
+
+    // Geometric fallback for isolated component tests.
     _paint.color = switch (type) {
       CollectibleType.notes => const Color(0xFFF3DA83),
       CollectibleType.book => const Color(0xFFE9A15F),

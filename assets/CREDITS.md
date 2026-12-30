@@ -1,0 +1,16 @@
+# Asset credits
+
+All 16 PNG sprites in `assets/images/campus/` were generated specifically
+for Sharif Rush using OpenAI image generation, then cropped from the
+original transparent atlas and resized for mobile use. No third-party
+game asset packs or photos were used. Campus buildings are fictional,
+stylized interpretations of university architecture rather than exact
+reproductions. No real person's likeness is intended.
+
+- Characters: runner and campus security chaser.
+- Hazards: cone, crate and trash bin.
+- Collectibles: notes, textbook, coffee, phone, laptop and student card.
+- Environment: tree, bench, building, lamp and directional sign.
+
+The road, walking paths, HUD, signs and gameplay logic are rendered in
+Flutter/Flame. The sprites are bundled locally, so the game works offline.
