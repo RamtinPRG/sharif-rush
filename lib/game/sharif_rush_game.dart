@@ -22,6 +22,20 @@ class SharifRushGame extends FlameGame {
   final RunSession session = RunSession();
   final CollisionSystem collisionSystem = CollisionSystem();
   late final PlayerComponent player = PlayerComponent(movement, session);
+  bool _runActive = true;
+
+  bool get isRunActive => _runActive;
+
+  void pauseRun() {
+    _runActive = false;
+    pauseEngine();
+  }
+
+  void resumeRun() {
+    if (session.isGameOver) return;
+    _runActive = true;
+    resumeEngine();
+  }
 
   @override
   Color backgroundColor() => const Color(0xFF202C34);
@@ -34,7 +48,7 @@ class SharifRushGame extends FlameGame {
 
   @override
   void update(double dt) {
-    if (session.isGameOver) return;
+    if (!_runActive || session.isGameOver) return;
 
     // Smaller simulation steps reduce tunneling during slow frames.
     // Limit catch-up to avoid a giant jump after a long application stall.
@@ -68,7 +82,7 @@ class SharifRushGame extends FlameGame {
     }
 
     if (session.isGameOver) {
-      pauseEngine();
+      pauseRun();
       return;
     }
 
@@ -87,10 +101,10 @@ class SharifRushGame extends FlameGame {
   }
 
   void moveLeft() {
-    if (!session.isGameOver) movement.moveBy(-1);
+    if (_runActive && !session.isGameOver) movement.moveBy(-1);
   }
 
   void moveRight() {
-    if (!session.isGameOver) movement.moveBy(1);
+    if (_runActive && !session.isGameOver) movement.moveBy(1);
   }
 }

@@ -2,11 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../game/core/run_session.dart';
 
-/// Temporary feedback for the gameplay prototype.
+/// HUD updates only when the run's visible score, lives or coins change.
 class RunHud extends StatelessWidget {
-  const RunHud({super.key, required this.session, required this.child});
+  const RunHud({
+    super.key,
+    required this.session,
+    required this.onPause,
+    required this.child,
+  });
 
   final RunSession session;
+  final VoidCallback? onPause;
   final Widget child;
 
   @override
@@ -23,68 +29,50 @@ class RunHud extends StatelessWidget {
               top: 12,
               left: 12,
               right: 12,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0xE6202C34),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Score: ${session.score}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: const Color(0xE6202C34),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          spacing: 12,
+                          runSpacing: 4,
+                          children: [
+                            _stat('Score: ${session.score}', Colors.white),
+                            _stat('Lives: ${session.lives}', Colors.white),
+                            _stat(
+                              'Coins: ${session.coins}',
+                              const Color(0xFFF6D55D),
+                            ),
+                          ],
                         ),
-                        Text(
-                          'Lives: ${session.lives}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          'Coins: ${session.coins}',
-                          style: const TextStyle(
-                            color: Color(0xFFF6D55D),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                      IconButton(
+                        tooltip: 'Pause',
+                        color: Colors.white,
+                        onPressed: onPause,
+                        icon: const Icon(Icons.pause),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-            if (session.isGameOver)
-              Center(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: const Color(0xF2202C34),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Text(
-                      'Game over\nScore: ${session.score}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
           ],
         );
       },
+    );
+  }
+
+  Widget _stat(String value, Color color) {
+    return Text(
+      value,
+      style: TextStyle(color: color, fontWeight: FontWeight.bold),
     );
   }
 }
