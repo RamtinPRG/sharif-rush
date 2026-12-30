@@ -10,12 +10,12 @@ import '../core/run_session.dart';
 import '../core/track_geometry.dart';
 
 class PlayerComponent extends PositionComponent {
-  PlayerComponent(this.movement, this.session, {this.sprite})
+  PlayerComponent(this.movement, this.session, {this.frames = const []})
     : super(anchor: Anchor.center, priority: 1);
 
   final LaneMovement movement;
   final RunSession session;
-  final Sprite? sprite;
+  final List<Sprite> frames;
   double _runTime = 0;
   final Paint _shieldPaint = Paint()..style = PaintingStyle.stroke;
   TrackGeometry _track = const TrackGeometry(0, 0);
@@ -68,11 +68,10 @@ class PlayerComponent extends PositionComponent {
       return;
     }
 
-    final artwork = sprite;
-    if (artwork != null) {
+    if (frames.isNotEmpty) {
       drawRunningSprite(
         canvas,
-        artwork,
+        frames,
         Rect.fromCenter(
           center: Offset(size.x / 2, size.y / 2),
           width: size.x,

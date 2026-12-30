@@ -9,11 +9,13 @@ import '../systems/collision_system.dart';
 class FeedbackBurst extends Component {
   FeedbackBurst(this.event, this.radius) : super(priority: 10);
 
-  static const double duration = 0.58;
+  static const double duration = 0.70;
   final CollisionEvent event;
   final double radius;
   final Paint _paint = Paint();
   double _elapsed = 0;
+  final Map<int, Paragraph> _labels = {};
+  static const _fadeSteps = 8;
 
   Color get _color => switch (event.kind) {
     CollisionFeedback.coin => const Color(0xFFFFDC75),
@@ -59,19 +61,51 @@ class FeedbackBurst extends Component {
     }
 
     final labelWidth = radius * 5;
-    final builder = ParagraphBuilder(
-      ParagraphStyle(
-        textAlign: TextAlign.center,
-        fontSize: math.max(12.0, radius * 0.43),
-        fontWeight: FontWeight.w800,
+    final step = ((1 - progress) * _fadeSteps).ceil();
+    if (step <= 0) return;
+
+    // Reuse a small number of layouts through each effect's fade. A fully
+    // continuous alpha change would otherwise rebuild text every frame.
+    final paragraph = _labels.putIfAbsent(step, () {
+      final labelColor = _color.withAlpha((step / _fadeSteps * 255).round());
+      final builder = ParagraphBuilder(
+        ParagraphStyle(
+          textAlign: TextAlign.center,
+          fontSize: math.max(12.0, radius * 0.43),
+          fontWeight: FontWeight.w800,
+        ),
+      )..pushStyle(TextStyle(color: labelColor));
+      builder.addText(_label);
+      return builder.build()..layout(ParagraphConstraints(width: labelWidth));
+    });
+
+    final labelTop = center.dy - radius * (0.7 + progress);
+    final backgroundWidth = math.min(labelWidth, paragraph.longestLine + 16);
+    _paint.color = const Color(0xDD17272E)
+        .withAlpha((step / _fadeSteps * 220).round());
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: Offset(center.dx, labelTop + paragraph.height / 2),
+          width: backgroundWidth,
+          height: paragraph.height + 6,
+        ),
+        const Radius.circular(8),
       ),
-    )..pushStyle(TextStyle(color: color));
-    builder.addText(_label);
-    final paragraph = builder.build()
-      ..layout(ParagraphConstraints(width: labelWidth));
+      _paint,
+    );
     canvas.drawParagraph(
       paragraph,
-      Offset(center.dx - labelWidth / 2, center.dy - radius * (0.7 + progress)),
+      Offset(center.dx - labelWidth / 2, labelTop),
     );
+  }
+
+  @override
+  void onRemove() {
+    for (final paragraph in _labels.values) {
+      paragraph.dispose();
+    }
+    _labels.clear();
+    super.onRemove();
   }
 }

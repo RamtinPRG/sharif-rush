@@ -7,7 +7,13 @@ import '../core/item_types.dart';
 
 /// The shared, preloaded original sprite collection for a run.
 class CampusArt {
-  CampusArt._(this._sprites);
+  CampusArt._(this._sprites, this.runnerFrames, this.chaserFrames);
+
+  static const runAtlasName = 'run_cycle';
+  static const menuAssetName = 'menu_campus';
+
+  final List<Sprite> runnerFrames;
+  final List<Sprite> chaserFrames;
 
   static const names = [
     'runner',
@@ -39,7 +45,20 @@ class CampusArt {
         return MapEntry(name, Sprite(image));
       }),
     );
-    return CampusArt._(Map.fromEntries(entries));
+    final atlas = await loadImage('campus/$runAtlasName.png');
+    List<Sprite> frames({required bool chaser}) => List.unmodifiable([
+      for (final rect in RunCycle.frameRects(chaser: chaser))
+        Sprite(
+          atlas,
+          srcPosition: Vector2(rect.left, rect.top),
+          srcSize: Vector2(rect.width, rect.height),
+        ),
+    ]);
+    return CampusArt._(
+      Map.fromEntries(entries),
+      frames(chaser: false),
+      frames(chaser: true),
+    );
   }
 
   Sprite operator [](String name) => _sprites[name]!;
@@ -65,19 +84,48 @@ void drawSpriteFitted(Canvas canvas, Sprite sprite, Rect box) {
   );
 }
 
-/// Lightweight two-pose running cycle: mirror the stride, bob and lean.
-/// Only the artwork changes; the component's collision box is stationary.
-void drawRunningSprite(Canvas canvas, Sprite sprite, Rect box, double time) {
-  final phase = time * math.pi * 6.4;
-  final bob = math.sin(phase * 2) * box.height * 0.025;
-  canvas.save();
-  canvas.translate(box.center.dx, box.center.dy + bob);
-  canvas.rotate(math.sin(phase) * 0.045);
-  if (math.sin(phase) < 0) canvas.scale(-1, 1);
+/// Layout of the original 1536 × 1024, 4-column × 2-row sprite atlas.
+/// A common source crop keeps every pose at the same scale and anchor.
+class RunCycle {
+  static const int frameCount = 4;
+  static const int atlasWidth = 1536;
+  static const int atlasHeight = 1024;
+  static const double frameDuration = 0.105;
+
+  static int frameIndex(double elapsedSeconds) {
+    return (elapsedSeconds / frameDuration).floor() % frameCount;
+  }
+
+  static List<Rect> frameRects({required bool chaser}) => [
+    for (var column = 0; column < frameCount; column++)
+      Rect.fromLTWH(column * 384.0 + 60, (chaser ? 512.0 : 0.0) + 16, 264, 484),
+  ];
+}
+
+final _runnerShadow = Paint()..color = const Color(0x44000000);
+
+/// Real frame-by-frame animation using simulation time. Only the artwork
+/// changes; the component's logical size and collision box are unchanged.
+void drawRunningSprite(
+  Canvas canvas,
+  List<Sprite> frames,
+  Rect box,
+  double time,
+) {
+  if (frames.length != RunCycle.frameCount) return;
+
+  canvas.drawOval(
+    Rect.fromCenter(
+      center: Offset(box.center.dx, box.bottom - box.height * 0.10),
+      width: box.width * 0.64,
+      height: box.height * 0.10,
+    ),
+    _runnerShadow,
+  );
+  final bob = math.sin(time * math.pi * 8) * box.height * 0.012;
   drawSpriteFitted(
     canvas,
-    sprite,
-    Rect.fromCenter(center: Offset.zero, width: box.width, height: box.height),
+    frames[RunCycle.frameIndex(time)],
+    box.shift(Offset(0, bob)),
   );
-  canvas.restore();
 }

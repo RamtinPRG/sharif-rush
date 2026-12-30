@@ -1,6 +1,6 @@
 # Asset credits
 
-All 16 PNG sprites in `assets/images/campus/` were generated specifically
+The original 16 PNG sprites in `assets/images/campus/` were generated specifically
 for Sharif Rush using OpenAI image generation, then cropped from the
 original transparent atlas and resized for mobile use. No third-party
 game asset packs or photos were used. Campus buildings are fictional,
@@ -31,3 +31,20 @@ These generated assets were created for use in this assignment, not copied from
 an existing game or downloaded from a stock asset library. There is no separate
 third-party asset-pack license to attribute. Framework dependencies retain
 their own licenses; this statement does not grant a license to the whole project.
+
+
+## Visual polish assets
+
+- `run_cycle.png`: original eight-pose sprite atlas (four student running
+  frames and four campus guard running frames), generated with references to
+  the project's existing character artwork. No external character art used.
+- `menu_campus.png`: original generated campus illustration, inspired by
+  the red-brick rectangular gateway and white vertical pillars of Sharif
+  University's entrance. The architecture is stylized, not a photograph or
+  an exact reconstruction.
+- Architectural visual reference:
+  [entrance gate project portfolio](https://cdnc.heyzine.com/files/uploaded/bb5cb7ea51880f0842c311a83b5ec475671d6e80.pdf#page=44).
+  Only general architectural features informed the illustration; no source
+  photograph, rendering or logo is included in the game.
+- Generated with [ChatGPT image generation](https://chatgpt.com/) for this
+  project; see the [OpenAI terms](https://openai.com/policies/terms-of-use/).

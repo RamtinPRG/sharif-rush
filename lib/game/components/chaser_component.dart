@@ -13,12 +13,12 @@ class ChaserComponent extends PositionComponent {
   ChaserComponent({
     required this.movement,
     required this.session,
-    required this.sprite,
+    required this.frames,
   }) : super(anchor: Anchor.center, priority: 2);
 
   final LaneMovement movement;
   final RunSession session;
-  final Sprite sprite;
+  final List<Sprite> frames;
   TrackGeometry _track = const TrackGeometry(0, 0);
   double _lane = 1;
   double _runTime = 0.15;
@@ -55,7 +55,7 @@ class ChaserComponent extends PositionComponent {
   void render(Canvas canvas) {
     drawRunningSprite(
       canvas,
-      sprite,
+      frames,
       Rect.fromCenter(
         center: Offset(size.x / 2, size.y / 2),
         width: size.x,

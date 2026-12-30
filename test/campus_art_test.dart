@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sharif_rush/game/art/campus_art.dart';
@@ -6,7 +8,12 @@ import 'package:sharif_rush/game/core/item_types.dart';
 
 void main() {
   test('Every sprite is present as a PNG file', () {
-    for (final name in CampusArt.names) {
+    final assets = [
+      ...CampusArt.names,
+      CampusArt.runAtlasName,
+      CampusArt.menuAssetName,
+    ];
+    for (final name in assets) {
       final file = File('assets/images/campus/$name.png');
       expect(file.existsSync(), isTrue, reason: name);
       expect(
@@ -15,8 +22,44 @@ void main() {
         reason: name,
       );
     }
-    expect(CampusArt.names.toSet(), hasLength(16));
+    expect(assets.toSet(), hasLength(18));
   });
+
+  test('Running atlas has the documented dimensions and eight cells', () {
+    final bytes = File('assets/images/campus/${CampusArt.runAtlasName}.png')
+        .readAsBytesSync();
+    final header = ByteData.sublistView(bytes);
+    expect(header.getUint32(16), RunCycle.atlasWidth);
+    expect(header.getUint32(20), RunCycle.atlasHeight);
+
+    final frames = [
+      ...RunCycle.frameRects(chaser: false),
+      ...RunCycle.frameRects(chaser: true),
+    ];
+    expect(frames, hasLength(8));
+    for (var i = 0; i < frames.length; i++) {
+      final frame = frames[i];
+      expect(frame.left, greaterThanOrEqualTo(0));
+      expect(frame.top, greaterThanOrEqualTo(0));
+      expect(frame.right, lessThanOrEqualTo(RunCycle.atlasWidth));
+      expect(frame.bottom, lessThanOrEqualTo(RunCycle.atlasHeight));
+      expect(frame.size, const Size(264, 484));
+      for (var j = 0; j < i; j++) {
+        expect(frame.overlaps(frames[j]), isFalse);
+      }
+    }
+  });
+
+  test(
+    'Animation advances through all frames and wraps in simulation time',
+    () {
+      for (var i = 0; i < RunCycle.frameCount * 3; i++) {
+        final sampleTime = (i + 0.5) * RunCycle.frameDuration;
+        expect(RunCycle.frameIndex(sampleTime), i % RunCycle.frameCount);
+      }
+      expect(RunCycle.frameIndex(0), 0);
+    },
+  );
 
   test('Every obstacle and collectible has a matching asset', () {
     for (final type in ObstacleType.values) {

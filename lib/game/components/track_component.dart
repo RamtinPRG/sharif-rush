@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/components.dart';
@@ -12,9 +13,10 @@ class TrackComponent extends Component {
   TrackGeometry _track = const TrackGeometry(0, 0);
   double _scrollPhase = 0;
 
-  final Paint _groundPaint = Paint()..color = const Color(0xFF78975F);
-  final Paint _pathPaint = Paint()..color = const Color(0xFFC9BCA4);
-  final Paint _roadPaint = Paint()..color = const Color(0xFF535A60);
+  final Paint _groundPaint = Paint()..color = const Color(0xFF638653);
+  final Paint _pathPaint = Paint()..color = const Color(0xFFC9A889);
+  final Paint _paverPaint = Paint()..color = const Color(0x887D5948);
+  final Paint _roadPaint = Paint()..color = const Color(0xFF535B5D);
   final Paint _curbPaint = Paint()..color = const Color(0xFFD8CCB4);
   final Paint _linePaint = Paint()..color = const Color(0xFFE5E1D8);
 
@@ -63,6 +65,35 @@ class TrackComponent extends Component {
       Rect.fromLTRB(track.roadLeft, 0, track.roadRight, track.height),
       _roadPaint,
     );
+
+    // Brick-colored paving seams move with the lane markings. Decorative
+    // shoulders keep the academic campus identity without changing geometry.
+    final paverSpacing = track.height * 0.05;
+    final paverThickness = math.max(1.0, track.width * 0.0025);
+    for (
+      var y = (_scrollPhase * track.height) % paverSpacing - paverSpacing;
+      y < track.height;
+      y += paverSpacing
+    ) {
+      canvas.drawRect(
+        Rect.fromLTWH(
+          track.roadLeft - curbWidth - pathWidth,
+          y,
+          pathWidth,
+          paverThickness,
+        ),
+        _paverPaint,
+      );
+      canvas.drawRect(
+        Rect.fromLTWH(
+          track.roadRight + curbWidth,
+          y,
+          pathWidth,
+          paverThickness,
+        ),
+        _paverPaint,
+      );
+    }
 
     final dashHeight = track.height * 0.055;
     final dashSpacing = track.height * 0.1;

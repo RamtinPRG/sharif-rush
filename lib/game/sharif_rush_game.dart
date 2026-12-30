@@ -59,7 +59,7 @@ class SharifRushGame extends FlameGame {
   Future<void> onLoad() async {
     await super.onLoad();
     art = await CampusArt.load((path) => images.load(path));
-    player = PlayerComponent(movement, session, sprite: art['runner']);
+    player = PlayerComponent(movement, session, frames: art.runnerFrames);
     await addAll([
       TrackComponent(motion),
       CampusSceneryComponent(motion, art),
@@ -67,7 +67,7 @@ class SharifRushGame extends FlameGame {
       ChaserComponent(
         movement: movement,
         session: session,
-        sprite: art['chaser'],
+        frames: art.chaserFrames,
       ),
     ]);
   }

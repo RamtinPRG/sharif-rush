@@ -137,52 +137,83 @@ class _SharifRushAppState extends State<SharifRushApp>
   Widget _mainMenu() {
     return GameMenuPanel(
       title: 'Sharif Rush',
-      header: SizedBox(
-        height: 112,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                'assets/images/campus/chaser.png',
-                width: 52,
-                height: 112,
-                fit: BoxFit.contain,
-              ),
-              Image.asset(
-                'assets/images/campus/runner.png',
-                width: 66,
-                height: 112,
-                fit: BoxFit.contain,
-              ),
-              Image.asset(
-                'assets/images/campus/tree.png',
-                width: 65,
-                height: 112,
-                fit: BoxFit.contain,
-              ),
-            ],
+      header: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: AspectRatio(
+          aspectRatio: 1.8,
+          child: Image.asset(
+            'assets/images/campus/menu_campus.png',
+            fit: BoxFit.cover,
+            cacheWidth: 768,
           ),
         ),
       ),
       children: [
-        Text(
-          'Best score: ${_flow.profile.bestScore}',
+        const Text(
+          'Sharif University of Technology • Tehran',
           textAlign: TextAlign.center,
+          style: TextStyle(color: Color(0xFFBCD8CD), fontSize: 12),
         ),
-        Text(
-          'Total coins: ${_flow.profile.totalCoins}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Color(0xFFF6D55D)),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _menuStat(
+                Icons.emoji_events,
+                'Best score: ${_flow.profile.bestScore}',
+                const Color(0xFFF9E5A0),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _menuStat(
+                Icons.toll,
+                'Total coins: ${_flow.profile.totalCoins}',
+                const Color(0xFFF6D55D),
+              ),
+            ),
+          ],
         ),
         if (_flow.saveFailed) _storageWarning(),
-        ElevatedButton(onPressed: _flow.start, child: const Text('Play')),
+        ElevatedButton(
+          onPressed: _flow.start,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFFF6D55D),
+            foregroundColor: const Color(0xFF202C34),
+            minimumSize: const Size.fromHeight(48),
+            textStyle: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          child: const Text('Play'),
+        ),
         const Text(
           'Swipe left or right to dodge obstacles, collect items and grab shields.',
           textAlign: TextAlign.center,
         ),
       ],
+    );
+  }
+
+  Widget _menuStat(IconData icon, String label, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0x55203034),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 22),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     );
   }
 
@@ -196,6 +227,7 @@ class _SharifRushAppState extends State<SharifRushApp>
 
   Widget _pauseMenu() {
     return GameMenuPanel(
+      key: const ValueKey('pause'),
       overlay: true,
       title: 'Paused',
       children: [
@@ -211,6 +243,7 @@ class _SharifRushAppState extends State<SharifRushApp>
 
   Widget _gameOverMenu(SharifRushGame game) {
     return GameMenuPanel(
+      key: const ValueKey('game-over'),
       overlay: true,
       title: 'Game over',
       children: [

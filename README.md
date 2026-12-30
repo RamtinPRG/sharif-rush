@@ -116,7 +116,7 @@ Every fifth obstacle row has a shield in its free lane instead of a coin
 collectible. A shield absorbs exactly one otherwise damaging collision;
 it does not stack, and it does not consume a charge during ordinary
 post-damage invulnerability. The HUD and turquoise ring indicate a
-held shield. Gameplay effects and the mirrored running cycle are driven
+held shield. Gameplay effects and the four-frame running cycles are driven
 by simulation time and stop when the run is paused or ended.
 
 Short offline audio cues are played by Android SoundPool through a Flutter
@@ -140,8 +140,11 @@ is not restored.
 See [asset credits](assets/CREDITS.md). All campus sprites and audio cues
 were generated for this project; the buildings are stylized fictional campus
 architecture. The pursuer follows the runner decoratively and approaches as
-lives decrease. The runner and chaser use a lightweight mirrored running cycle,
-not a full multi-frame animation atlas. Audio is supported on Android; the
+lives decrease. The runner and chaser use separate four-frame running cycles from one shared
+texture atlas, with identical visual anchors and unmodified logical hitboxes.
+The main menu features an original illustrated campus gateway; in-game signs
+reference SUT, Computer Engineering, Azadi Street and the library. Text layouts
+are cached for static scenery and short-lived collision effects. Audio is supported on Android; the
 game remains playable without audio.
 
 ## Acceptance checks

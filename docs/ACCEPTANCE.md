@@ -46,6 +46,20 @@ flutter build apk --release
 | [ ] | Turn on airplane mode and start a run | The installed game, local graphics, audio and profile saving work offline. |
 | [ ] | Play with sound enabled | Pickup, shield and damage cues play; missing audio never prevents gameplay. |
 
+## Visual polish regression checks
+
+- [ ] The menu illustration loads and the Play button fits a narrow screen.
+- [ ] Both characters cycle through four different poses without clipping,
+  jumping positions, or changing their collision geometry.
+- [ ] Visual frames, moving scenery and feedback freeze immediately on pause
+  and continue from their former position on resume.
+- [ ] HUD hearts, coin count and shield indicator agree with the numeric state.
+- [ ] Pause and game-over menu transitions leave all buttons usable.
+- [ ] Campus labels and floating feedback remain readable, including at the
+  left and right lane boundaries.
+- [ ] Restart repeatedly and play for several minutes without degraded frame
+  rate or missing artwork.
+
 Some scenarios (especially contacts during the invulnerability window) may be
 difficult to reproduce on demand in a random live run. The deterministic
 collision tests cover these exact cases in addition to device playtesting.

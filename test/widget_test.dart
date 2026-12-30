@@ -37,6 +37,8 @@ void main() {
     await tester.pump();
     expect(find.text('Paused'), findsOneWidget);
     expect(find.text('Resume'), findsOneWidget);
+    // The overlay animates without advancing the paused game.
+    await tester.pump(const Duration(milliseconds: 200));
 
     await tester.tap(find.text('Resume'));
     await tester.pump();
