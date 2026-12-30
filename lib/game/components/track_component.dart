@@ -3,8 +3,12 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../core/track_geometry.dart';
+import '../core/world_motion.dart';
 
 class TrackComponent extends Component {
+  TrackComponent(this.motion);
+
+  final WorldMotion motion;
   TrackGeometry _track = const TrackGeometry(0, 0);
   double _scrollPhase = 0;
 
@@ -22,7 +26,7 @@ class TrackComponent extends Component {
   @override
   void update(double dt) {
     // Measured in screen heights per second, independent of resolution.
-    _scrollPhase = (_scrollPhase + dt * 0.55) % 0.1;
+    _scrollPhase = (_scrollPhase + dt * motion.speed) % 0.1;
   }
 
   @override
