@@ -35,6 +35,13 @@ class RunHud extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
+                          'Score: ${session.score}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
                           'Lives: ${session.lives}',
                           style: const TextStyle(
                             color: Colors.white,
@@ -61,11 +68,12 @@ class RunHud extends StatelessWidget {
                     color: const Color(0xF2202C34),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(24),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
                     child: Text(
-                      'Game over',
-                      style: TextStyle(
+                      'Game over\nScore: ${session.score}',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 28,
                         fontWeight: FontWeight.bold,

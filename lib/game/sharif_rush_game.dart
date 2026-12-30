@@ -52,8 +52,12 @@ class SharifRushGame extends FlameGame {
   }
 
   void _updateStep(double dt) {
-    session.advance(dt);
+    // Every moving component, the score, and the spawner use the same
+    // starting speed for this simulation substep.
+    final stepSpeed = motion.speed;
+    session.advance(dt, distanceDelta: stepSpeed * dt);
     super.update(dt);
+    motion.advance(dt);
 
     if (player.isMounted) {
       collisionSystem.resolve(
@@ -68,7 +72,7 @@ class SharifRushGame extends FlameGame {
       return;
     }
 
-    final pattern = spawnSystem.advance(dt);
+    final pattern = spawnSystem.advance(dt, speed: stepSpeed);
     if (pattern == null) return;
 
     addAll([

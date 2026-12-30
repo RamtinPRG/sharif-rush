@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sharif_rush/game/core/item_types.dart';
 import 'package:sharif_rush/game/core/track_geometry.dart';
+import 'package:sharif_rush/game/systems/difficulty_system.dart';
 import 'package:sharif_rush/game/systems/spawn_system.dart';
 
 void main() {
@@ -37,18 +38,28 @@ void main() {
     expect(masks, {1, 2, 3, 4, 5, 6});
   });
 
-  test('Spawning respects the initial delay and row interval', () {
+  test('Spawning respects the initial delay and spatial interval', () {
     final spawner = SpawnSystem(random: Random(1));
-    expect(spawner.advance(0.1), isNull);
-    expect(spawner.advance(0.2), isNotNull);
-    expect(spawner.advance(0.5), isNull);
-    expect(spawner.advance(0.71), isNotNull);
+    const speed = DifficultySystem.initialSpeed;
+    expect(spawner.advance(0.1, speed: speed), isNull);
+    expect(spawner.advance(0.2, speed: speed), isNotNull);
+    expect(spawner.advance(0.5, speed: speed), isNull);
+    expect(spawner.advance(1.0, speed: speed), isNotNull);
+  });
+
+  test('Maximum speed never produces rows closer than the safety gap', () {
+    final spawner = SpawnSystem(random: Random(1));
+    const speed = DifficultySystem.maximumSpeed;
+    final interval = DifficultySystem.minimumRowDistance / speed;
+    expect(spawner.advance(0.3, speed: speed), isNotNull);
+    expect(spawner.advance(interval - 0.01, speed: speed), isNull);
+    expect(spawner.advance(0.02, speed: speed), isNotNull);
   });
 
   test('A long frame does not cause a burst of overlapping rows', () {
     final spawner = SpawnSystem(random: Random(1));
-    expect(spawner.advance(10), isNotNull);
-    expect(spawner.advance(0), isNull);
+    expect(spawner.advance(10, speed: 0.55), isNotNull);
+    expect(spawner.advance(0, speed: 0.55), isNull);
   });
 
   test('Collectible values follow the assignment examples', () {

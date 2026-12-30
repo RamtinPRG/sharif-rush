@@ -2,6 +2,7 @@ import 'dart:math';
 
 import '../core/item_types.dart';
 import '../core/track_geometry.dart';
+import 'difficulty_system.dart';
 
 /// One row of hazards with a collectible on an unobstructed lane.
 class SpawnPattern {
@@ -16,22 +17,31 @@ class SpawnPattern {
   final CollectibleType collectible;
 }
 
-/// Produces controlled random rows at a fixed time interval.
+/// Produces controlled random rows at a safe minimum spatial interval.
 class SpawnSystem {
   SpawnSystem({Random? random}) : _random = random ?? Random();
 
   static const double firstSpawnDelay = 0.25;
-  static const double rowInterval = 1.2;
 
   final Random _random;
   double _remaining = firstSpawnDelay;
+  double _distanceSinceRow = 0;
+  bool _hasSpawned = false;
 
-  SpawnPattern? advance(double dt) {
-    _remaining -= dt;
-    if (_remaining > 0) return null;
+  SpawnPattern? advance(double dt, {required double speed}) {
+    if (!_hasSpawned) {
+      _remaining -= dt;
+      if (_remaining > 0) return null;
+      _hasSpawned = true;
+    } else {
+      _distanceSinceRow += speed * dt;
+      if (_distanceSinceRow < DifficultySystem.minimumRowDistance) {
+        return null;
+      }
+    }
 
-    // Avoid spawning a burst of overlapping rows after a long frame.
-    _remaining = rowInterval;
+    // Discard overshoot: never spawn overlapping rows after a long frame.
+    _distanceSinceRow = 0;
     return nextPattern();
   }
 

@@ -10,6 +10,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(GameWidget<SharifRushGame>), findsOneWidget);
+    expect(find.text('Score: 0'), findsOneWidget);
     expect(find.text('Lives: 3'), findsOneWidget);
     expect(find.text('Coins: 0'), findsOneWidget);
     expect(tester.takeException(), isNull);

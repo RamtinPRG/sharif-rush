@@ -48,6 +48,28 @@ void main() {
     expect(session.coins, 0);
   });
 
+  test('Score depends on distance, not collected coins', () {
+    final session = RunSession();
+    session.advance(1, distanceDelta: 0.55);
+    expect(session.score, 55);
+    session.collect(50);
+    expect(session.score, 55);
+    expect(session.coins, 50);
+    session.advance(1, distanceDelta: 0.45);
+    expect(session.score, 100);
+  });
+
+  test('Score freezes after game over', () {
+    final session = RunSession();
+    session.advance(1, distanceDelta: 0.5);
+    for (var i = 0; i < 3; i++) {
+      session.tryHit();
+      session.advance(1.5);
+    }
+    session.advance(5, distanceDelta: 5);
+    expect(session.score, 50);
+  });
+
   test('Timer does not become negative', () {
     final session = RunSession()..tryHit();
     session.advance(10);
