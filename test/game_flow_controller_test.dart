@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sharif_rush/app/game_flow_controller.dart';
 import 'package:sharif_rush/game/core/game_status.dart';
+import 'package:sharif_rush/game/core/player_profile.dart';
 
 void main() {
   test('Menu starts a new run', () {
@@ -73,6 +74,59 @@ void main() {
     expect(flow.profile.bestScore, 50);
     flow.dispose();
   });
+
+  test('Back pauses a run without resuming or abandoning it', () {
+    final flow = GameFlowController()..start();
+    final game = flow.game;
+
+    flow.handleBack();
+    expect(flow.status, GameStatus.paused);
+    flow.handleBack();
+    expect(flow.status, GameStatus.paused);
+    expect(flow.game, same(game));
+    flow.dispose();
+  });
+
+  test('Completed run is persisted exactly once', () async {
+    final saved = <PlayerProfile>[];
+    final flow = GameFlowController(
+      profile: const PlayerProfile(bestScore: 100, totalCoins: 30),
+      persistProfile: (profile) async {
+        saved.add(profile);
+      },
+    )..start();
+    final session = flow.game!.session;
+    session.advance(1, distanceDelta: 2);
+    session.collect(20);
+    for (var i = 0; i < 3; i++) {
+      session.tryHit();
+      session.advance(1.5);
+    }
+    flow.returnToMenu();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(saved, hasLength(1));
+    expect(saved.single.bestScore, 200);
+    expect(saved.single.totalCoins, 50);
+    flow.dispose();
+  });
+
+  test(
+    'Save failure is reported without losing the in-memory results',
+    () async {
+      final flow = GameFlowController(
+        persistProfile: (_) async => throw StateError('storage unavailable'),
+      )..start();
+      flow.game!.session.collect(15);
+      flow.pause();
+      flow.returnToMenu();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(flow.saveFailed, isTrue);
+      expect(flow.profile.totalCoins, 15);
+      flow.dispose();
+    },
+  );
 
   test('Invalid transitions do not create or replace a run', () {
     final flow = GameFlowController();

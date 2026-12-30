@@ -16,6 +16,12 @@ import 'systems/spawn_system.dart';
 
 /// The root of the Flame component tree and the game's update/render loop.
 class SharifRushGame extends FlameGame {
+  SharifRushGame() {
+    // Application lifecycle is owned by GameFlowController and the Flutter
+    // observer. Do not let Flame independently auto-resume on foreground.
+    pauseWhenBackgrounded = false;
+  }
+
   final LaneMovement movement = LaneMovement();
   final WorldMotion motion = WorldMotion();
   final SpawnSystem spawnSystem = SpawnSystem();

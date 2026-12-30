@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../game/core/game_status.dart';
@@ -6,17 +8,26 @@ import '../game/sharif_rush_game.dart';
 
 /// Owns the current run and all application-level state transitions.
 class GameFlowController extends ChangeNotifier {
-  GameFlowController({PlayerProfile profile = const PlayerProfile()})
-    : _profile = profile;
+  GameFlowController({
+    PlayerProfile profile = const PlayerProfile(),
+    Future<void> Function(PlayerProfile)? persistProfile,
+    bool storageUnavailable = false,
+  }) : _profile = profile,
+       _persistProfile = persistProfile,
+       _saveFailed = storageUnavailable;
 
   GameStatus _status = GameStatus.menu;
   PlayerProfile _profile;
   SharifRushGame? _game;
   bool _runRecorded = false;
+  final Future<void> Function(PlayerProfile)? _persistProfile;
+  bool _saveFailed;
+  bool _disposed = false;
 
   GameStatus get status => _status;
   PlayerProfile get profile => _profile;
   SharifRushGame? get game => _game;
+  bool get saveFailed => _saveFailed;
 
   void start() {
     if (_status != GameStatus.menu) return;
@@ -35,6 +46,21 @@ class GameFlowController extends ChangeNotifier {
     _status = GameStatus.playing;
     _game!.resumeRun();
     notifyListeners();
+  }
+
+  void handleBack() {
+    switch (_status) {
+      case GameStatus.playing:
+        pause();
+        return;
+      case GameStatus.gameOver:
+        returnToMenu();
+        return;
+      case GameStatus.paused:
+      case GameStatus.menu:
+        // Never resume or surrender an active run from a Back press.
+        return;
+    }
   }
 
   void restart() {
@@ -79,6 +105,25 @@ class GameFlowController extends ChangeNotifier {
       score: game.session.score,
       coins: game.session.coins,
     );
+    final persist = _persistProfile;
+    if (persist != null) unawaited(_saveProfile(persist, _profile));
+  }
+
+  Future<void> _saveProfile(
+    Future<void> Function(PlayerProfile) persist,
+    PlayerProfile snapshot,
+  ) async {
+    var failed = false;
+    try {
+      await persist(snapshot);
+    } catch (error) {
+      debugPrint('Profile save failed: $error');
+      failed = true;
+    }
+
+    if (_disposed || _saveFailed == failed) return;
+    _saveFailed = failed;
+    notifyListeners();
   }
 
   void _releaseGame() {
@@ -93,6 +138,7 @@ class GameFlowController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     _releaseGame();
     super.dispose();
   }

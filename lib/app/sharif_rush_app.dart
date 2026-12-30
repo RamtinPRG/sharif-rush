@@ -2,20 +2,51 @@ import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/core/game_status.dart';
+import '../game/core/player_profile.dart';
 import '../game/sharif_rush_game.dart';
+import '../services/profile_store.dart';
 import 'game_flow_controller.dart';
 import 'game_menu_panel.dart';
 import 'run_hud.dart';
 
 class SharifRushApp extends StatefulWidget {
-  const SharifRushApp({super.key});
+  const SharifRushApp({
+    super.key,
+    this.initialProfile = const PlayerProfile(),
+    this.profileStore,
+    this.storageUnavailable = false,
+  });
+
+  final PlayerProfile initialProfile;
+  final ProfileStore? profileStore;
+  final bool storageUnavailable;
 
   @override
   State<SharifRushApp> createState() => _SharifRushAppState();
 }
 
-class _SharifRushAppState extends State<SharifRushApp> {
-  final GameFlowController _flow = GameFlowController();
+class _SharifRushAppState extends State<SharifRushApp>
+    with WidgetsBindingObserver {
+  late final GameFlowController _flow;
+
+  @override
+  void initState() {
+    super.initState();
+    _flow = GameFlowController(
+      profile: widget.initialProfile,
+      persistProfile: widget.profileStore?.save,
+      storageUnavailable: widget.storageUnavailable,
+    );
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _flow.pause();
+    }
+    // Returning to the foreground deliberately does not resume a run.
+  }
 
   // Consume each horizontal gesture at most once.
   static const double _swipeThreshold = 24;
@@ -42,6 +73,7 @@ class _SharifRushAppState extends State<SharifRushApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _flow.dispose();
     super.dispose();
   }
@@ -62,7 +94,13 @@ class _SharifRushAppState extends State<SharifRushApp> {
         body: SafeArea(
           child: ListenableBuilder(
             listenable: _flow,
-            builder: (context, _) => _buildScreen(),
+            builder: (context, _) => PopScope<Object?>(
+              canPop: _flow.status == GameStatus.menu,
+              onPopInvokedWithResult: (didPop, result) {
+                if (!didPop) _flow.handleBack();
+              },
+              child: _buildScreen(),
+            ),
           ),
         ),
       ),
@@ -109,12 +147,21 @@ class _SharifRushAppState extends State<SharifRushApp> {
           textAlign: TextAlign.center,
           style: const TextStyle(color: Color(0xFFF6D55D)),
         ),
+        if (_flow.saveFailed) _storageWarning(),
         ElevatedButton(onPressed: _flow.start, child: const Text('Play')),
         const Text(
           'Swipe left or right to dodge obstacles and collect items.',
           textAlign: TextAlign.center,
         ),
       ],
+    );
+  }
+
+  Widget _storageWarning() {
+    return const Text(
+      'Local save unavailable. Progress may not survive closing the app.',
+      textAlign: TextAlign.center,
+      style: TextStyle(color: Color(0xFFFFB4AB)),
     );
   }
 
@@ -148,6 +195,7 @@ class _SharifRushAppState extends State<SharifRushApp> {
           textAlign: TextAlign.center,
           style: const TextStyle(color: Color(0xFFF6D55D)),
         ),
+        if (_flow.saveFailed) _storageWarning(),
         ElevatedButton(
           onPressed: _flow.restart,
           child: const Text('Play again'),
