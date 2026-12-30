@@ -1,0 +1,60 @@
+import 'dart:math' as math;
+import 'dart:ui';
+
+import 'package:flame/components.dart';
+
+import '../core/lane_movement.dart';
+import '../core/track_geometry.dart';
+
+class PlayerComponent extends PositionComponent {
+  PlayerComponent(this.movement) : super(anchor: Anchor.center, priority: 1);
+
+  final LaneMovement movement;
+  TrackGeometry _track = const TrackGeometry(0, 0);
+  final Paint _bodyPaint = Paint()..color = const Color(0xFF71BCE5);
+  final Paint _backpackPaint = Paint()..color = const Color(0xFFE9B85B);
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    _track = TrackGeometry(size.x, size.y);
+
+    final playerWidth = math.min(_track.laneWidth * 0.58, size.y * 0.08);
+    this.size.setValues(playerWidth, playerWidth * 1.15);
+    _syncPosition();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    movement.update(dt);
+    _syncPosition();
+  }
+
+  void _syncPosition() {
+    position.setValues(
+      _track.laneCenter(movement.lanePosition),
+      _track.playerY,
+    );
+  }
+
+  @override
+  void render(Canvas canvas) {
+    // Placeholder artwork; the movement and collision geometry can remain
+    // unchanged when this is replaced by a sprite.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(0, 0, size.x, size.y),
+        Radius.circular(size.x * 0.2),
+      ),
+      _bodyPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(size.x * 0.2, size.y * 0.35, size.x * 0.6, size.y * 0.46),
+        Radius.circular(size.x * 0.12),
+      ),
+      _backpackPaint,
+    );
+  }
+}
