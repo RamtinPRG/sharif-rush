@@ -26,24 +26,40 @@ void main() {
         ),
       ),
     );
-    expect(find.text('Lives: 3'), findsOneWidget);
+    expect(_status('Lives: 3'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
-    expect(find.text('Coins: 0'), findsOneWidget);
+    expect(_metric(tester, 'hud-coins'), '0');
 
     session.tryHit();
     session.collect(20);
     session.activateShield();
     await tester.pump();
 
-    expect(find.text('Lives: 2'), findsOneWidget);
+    expect(_status('Lives: 2'), findsOneWidget);
     expect(find.byIcon(Icons.favorite), findsNWidgets(2));
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
-    expect(find.text('Coins: 20'), findsOneWidget);
-    expect(find.text('Shield ready'), findsOneWidget);
+    expect(_metric(tester, 'hud-coins'), '20');
+    expect(_status('Shield ready'), findsOneWidget);
+    expect(find.text('Ready'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    session.advance(2, distanceDelta: 1234567);
+    session.collect(123456789);
+    await tester.pump();
+    expect(_metric(tester, 'hud-score'), '123456700');
+    expect(_metric(tester, 'hud-coins'), '123456809');
     expect(tester.takeException(), isNull);
 
     await tester.tap(find.byTooltip('Pause'));
     expect(paused, isTrue);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+}
+
+Finder _status(String label) => find.byWidgetPredicate(
+  (widget) => widget is Semantics && widget.properties.label == label,
+);
+
+String? _metric(WidgetTester tester, String key) {
+  return tester.widget<Text>(find.byKey(ValueKey(key))).data;
 }

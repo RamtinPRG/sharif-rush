@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../game/core/run_session.dart';
+import 'rush_ui.dart';
 
-/// HUD updates only when the run's visible score, lives or coins change.
+/// A fixed-height scoreboard; no floating chips or wrapping counters.
+/// Only the HUD rebuilds when visible session values change.
 class RunHud extends StatelessWidget {
   const RunHud({
     super.key,
@@ -26,57 +28,58 @@ class RunHud extends StatelessWidget {
           children: [
             gameView!,
             Positioned(
-              top: 10,
-              left: 10,
-              right: 10,
+              top: 0,
+              left: 0,
+              right: 0,
               child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0xF2223933),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0x99E3C895)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x55382614),
-                      blurRadius: 10,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
+                decoration: const BoxDecoration(
+                  color: RushUi.ink,
+                  border: Border(
+                    bottom: BorderSide(color: RushUi.gold, width: 2),
+                  ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 5, 4, 5),
+                  padding: const EdgeInsets.fromLTRB(12, 8, 4, 9),
                   child: Row(
                     children: [
                       Expanded(
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            _stat(
-                              Icons.emoji_events,
-                              'Score: ${session.score}',
-                              Colors.white,
-                            ),
-                            _stat(
-                              Icons.toll,
-                              'Coins: ${session.coins}',
-                              const Color(0xFFF6D55D),
-                            ),
-                            _lives(),
-                            if (session.hasShield)
-                              _stat(
-                                Icons.shield,
-                                'Shield ready',
-                                const Color(0xFF8AFFF0),
-                              ),
-                          ],
+                        flex: 3,
+                        child: RushMetric(
+                          label: 'Score',
+                          value: session.score,
+                          valueKey: const ValueKey('hud-score'),
+                          size: 25,
+                          labelSize: 11,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        flex: 2,
+                        child: RushMetric(
+                          label: 'Coins',
+                          value: session.coins,
+                          valueKey: const ValueKey('hud-coins'),
+                          color: RushUi.gold,
+                          size: 23,
+                          labelSize: 11,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _health(),
+                      const SizedBox(width: 8),
+                      const SizedBox(
+                        height: 34,
+                        child: VerticalDivider(
+                          width: 1,
+                          thickness: 1,
+                          color: RushUi.line,
                         ),
                       ),
                       IconButton(
                         tooltip: 'Pause',
-                        color: const Color(0xFFFFE9B5),
+                        color: RushUi.paper,
                         onPressed: onPause,
-                        icon: const Icon(Icons.pause),
+                        icon: const Icon(Icons.pause, size: 24),
                       ),
                     ],
                   ),
@@ -89,61 +92,51 @@ class RunHud extends StatelessWidget {
     );
   }
 
-  Widget _lives() {
-    return _chip(
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < RunSession.initialLives; i++)
-            Icon(
-              i < session.lives ? Icons.favorite : Icons.favorite_border,
-              color: i < session.lives
-                  ? const Color(0xFFFF8179)
-                  : const Color(0xFF849096),
-              size: 15,
-            ),
-          const SizedBox(width: 4),
-          Text(
-            'Lives: ${session.lives}',
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
+  Widget _health() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Semantics(
+          label: 'Lives: ${session.lives}',
+          excludeSemantics: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < RunSession.initialLives; i++)
+                Icon(
+                  i < session.lives ? Icons.favorite : Icons.favorite_border,
+                  color: i < session.lives ? RushUi.danger : RushUi.muted,
+                  size: 17,
+                ),
+            ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(Widget child) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: const Color(0x332D6553),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0x335C8974)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-        child: child,
-      ),
-    );
-  }
-
-  Widget _stat(IconData icon, String value, Color color) {
-    return _chip(
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              value,
-              style: TextStyle(color: color, fontWeight: FontWeight.bold),
-            ),
+        ),
+        const SizedBox(height: 4),
+        Semantics(
+          label: session.hasShield ? 'Shield ready' : 'No shield',
+          excludeSemantics: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                session.hasShield ? Icons.shield : Icons.shield_outlined,
+                size: 13,
+                color: session.hasShield ? RushUi.gold : RushUi.muted,
+              ),
+              const SizedBox(width: 3),
+              Text(
+                session.hasShield ? 'Ready' : 'Shield',
+                style: TextStyle(
+                  color: session.hasShield ? RushUi.gold : RushUi.muted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

@@ -1,12 +1,11 @@
 import 'dart:ui';
 
-import '../core/world_motion.dart';
 import 'scrolling_entity.dart';
 
 /// A one-hit protective power-up spawned in a free lane.
 class ShieldComponent extends ScrollingEntity {
-  ShieldComponent({required int lane, required WorldMotion motion})
-    : super(lane: lane, motion: motion, widthFactor: 0.46, heightRatio: 1);
+  ShieldComponent({required super.lane, required super.motion})
+    : super(widthFactor: 0.46, heightRatio: 1);
 
   final Paint _paint = Paint();
 

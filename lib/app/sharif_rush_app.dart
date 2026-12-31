@@ -5,9 +5,11 @@ import '../game/core/game_status.dart';
 import '../game/core/player_profile.dart';
 import '../game/sharif_rush_game.dart';
 import '../services/profile_store.dart';
+import 'campus_title_art.dart';
 import 'game_flow_controller.dart';
 import 'game_menu_panel.dart';
 import 'run_hud.dart';
+import 'rush_ui.dart';
 
 class SharifRushApp extends StatefulWidget {
   const SharifRushApp({
@@ -83,14 +85,9 @@ class _SharifRushAppState extends State<SharifRushApp>
     return MaterialApp(
       title: 'Sharif Rush',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF72C2B0),
-          brightness: Brightness.dark,
-        ),
-      ),
+      theme: RushUi.theme(),
       home: Scaffold(
-        backgroundColor: const Color(0xFF202C34),
+        backgroundColor: RushUi.ink,
         body: SafeArea(
           child: ListenableBuilder(
             listenable: _flow,
@@ -135,100 +132,145 @@ class _SharifRushAppState extends State<SharifRushApp>
   }
 
   Widget _mainMenu() {
-    return GameMenuPanel(
-      title: 'Sharif Rush',
-      header: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: AspectRatio(
-          aspectRatio: 1.8,
-          child: Image.asset(
-            'assets/images/campus/menu_campus.png',
-            fit: BoxFit.cover,
-            cacheWidth: 768,
-          ),
-        ),
-      ),
-      children: [
-        const Text(
-          'Sharif University of Technology • Tehran',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Color(0xFFBCD8CD), fontSize: 12),
-        ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: _menuStat(
-                Icons.emoji_events,
-                'Best score: ${_flow.profile.bestScore}',
-                const Color(0xFFF9E5A0),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final artHeight = (constraints.maxHeight * 0.36)
+            .clamp(140.0, 320.0)
+            .toDouble();
+        return Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(24, 22, 24, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text.rich(
+                              TextSpan(
+                                children: [
+                                  TextSpan(text: 'SHARIF '),
+                                  TextSpan(
+                                    text: 'RUSH',
+                                    style: TextStyle(color: RushUi.gold),
+                                  ),
+                                ],
+                              ),
+                              style: TextStyle(
+                                color: RushUi.paper,
+                                fontSize: 48,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -2,
+                                height: 1,
+                              ),
+                              semanticsLabel: 'Sharif Rush',
+                            ),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            'Sharif University of Technology, Tehran',
+                            style: TextStyle(
+                              color: RushUi.muted,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    CampusTitleArt(height: artHeight),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 20, 24, 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _records(
+                            RushMetric(
+                              label: 'Best score',
+                              value: _flow.profile.bestScore,
+                              valueKey: const ValueKey('menu-best-score'),
+                              size: 32,
+                            ),
+                            RushMetric(
+                              label: 'Total coins',
+                              value: _flow.profile.totalCoins,
+                              valueKey: const ValueKey('menu-total-coins'),
+                              color: RushUi.gold,
+                              size: 32,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          if (_flow.saveFailed) ...[
+                            _storageWarning(),
+                            const SizedBox(height: 12),
+                          ],
+                          ElevatedButton(
+                            onPressed: _flow.start,
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.play_arrow, size: 24),
+                                SizedBox(width: 6),
+                                Text('Play'),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'Swipe left or right to dodge obstacles and collect items.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: RushUi.muted,
+                              fontSize: 13,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _menuStat(
-                Icons.toll,
-                'Total coins: ${_flow.profile.totalCoins}',
-                const Color(0xFFF6D55D),
-              ),
-            ),
-          ],
-        ),
-        if (_flow.saveFailed) _storageWarning(),
-        ElevatedButton(
-          onPressed: _flow.start,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFF6D55D),
-            foregroundColor: const Color(0xFF202C34),
-            minimumSize: const Size.fromHeight(48),
-            textStyle: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-            ),
           ),
-          child: const Text('Play'),
-        ),
-        const Text(
-          'Swipe left or right to dodge obstacles, collect items and grab shields.',
-          textAlign: TextAlign.center,
-        ),
-      ],
+        );
+      },
     );
   }
 
-  Widget _menuStat(IconData icon, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0x55203034),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 22),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: TextStyle(color: color, fontWeight: FontWeight.w600),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+  Widget _records(Widget first, Widget second) {
+    return Row(
+      children: [
+        Expanded(child: first),
+        const SizedBox(
+          height: 44,
+          child: VerticalDivider(width: 1, thickness: 1, color: RushUi.line),
+        ),
+        const SizedBox(width: 20),
+        Expanded(child: second),
+      ],
     );
   }
 
   Widget _storageWarning() {
     return const Text(
       'Local save unavailable. Progress may not survive closing the app.',
-      textAlign: TextAlign.center,
-      style: TextStyle(color: Color(0xFFFFB4AB)),
+      style: TextStyle(color: RushUi.danger, fontSize: 13),
     );
   }
 
   Widget _pauseMenu() {
     return GameMenuPanel(
       key: const ValueKey('pause'),
-      overlay: true,
       title: 'Paused',
       children: [
         ElevatedButton(onPressed: _flow.resume, child: const Text('Resume')),
@@ -244,20 +286,30 @@ class _SharifRushAppState extends State<SharifRushApp>
   Widget _gameOverMenu(SharifRushGame game) {
     return GameMenuPanel(
       key: const ValueKey('game-over'),
-      overlay: true,
       title: 'Game over',
       children: [
-        Text('Final score: ${game.session.score}', textAlign: TextAlign.center),
-        Text(
-          'Best score: ${_flow.profile.bestScore}',
-          textAlign: TextAlign.center,
+        RushMetric(
+          label: 'Final score',
+          value: game.session.score,
+          valueKey: const ValueKey('result-score'),
+          size: 48,
         ),
-        Text(
-          'Coins earned: ${game.session.coins}',
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Color(0xFFF6D55D)),
+        const Divider(color: RushUi.line, height: 1),
+        _records(
+          RushMetric(
+            label: 'Best score',
+            value: _flow.profile.bestScore,
+            valueKey: const ValueKey('result-best-score'),
+          ),
+          RushMetric(
+            label: 'Coins earned',
+            value: game.session.coins,
+            valueKey: const ValueKey('result-coins'),
+            color: RushUi.gold,
+          ),
         ),
         if (_flow.saveFailed) _storageWarning(),
+        const SizedBox(height: 4),
         ElevatedButton(
           onPressed: _flow.restart,
           child: const Text('Play again'),

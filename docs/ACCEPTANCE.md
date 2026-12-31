@@ -48,7 +48,7 @@ flutter build apk --release
 
 ## Visual polish regression checks
 
-- [ ] The menu illustration loads and the Play button fits a narrow screen.
+- [ ] The overhead title vignette loads and the Play button fits a narrow screen.
 - [ ] Both characters cycle through four different poses without clipping,
   jumping positions, or changing their collision geometry.
 - [ ] Visual frames, moving scenery and feedback freeze immediately on pause
@@ -57,8 +57,10 @@ flutter build apk --release
   visible scenery entering the three lanes.
 - [ ] Overhead hazards, collectibles and characters are readable at narrow
   and wide portrait sizes; hitboxes behave exactly as before.
-- [ ] HUD hearts, coin count and shield indicator agree with the numeric state.
-- [ ] Pause and game-over menu transitions leave all buttons usable.
+- [ ] HUD hearts, coin count and shield indicator agree with the numeric state;
+  long score and coin counters fit without wrapping or overlapping.
+- [ ] Pause and game-over menu transitions leave all buttons usable; the
+  results panel emphasizes the final score and accurately reports run coins.
 - [ ] Campus labels and floating feedback remain readable, including at the
   left and right lane boundaries.
 - [ ] Restart repeatedly and play for several minutes without degraded frame

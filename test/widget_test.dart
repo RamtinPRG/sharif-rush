@@ -22,7 +22,7 @@ void main() {
     await tester.pumpWidget(const SharifRushApp());
 
     expect(find.text('Play'), findsOneWidget);
-    expect(find.text('Best score: 0'), findsOneWidget);
+    expect(_metric(tester, 'menu-best-score'), '0');
     expect(find.byType(GameWidget<SharifRushGame>), findsNothing);
 
     await tester.tap(find.text('Play'));
@@ -30,8 +30,8 @@ void main() {
     await tester.pump();
 
     expect(find.byType(GameWidget<SharifRushGame>), findsOneWidget);
-    expect(find.text('Lives: 3'), findsOneWidget);
-    expect(find.text('Coins: 0'), findsOneWidget);
+    expect(find.byIcon(Icons.favorite), findsNWidgets(3));
+    expect(_metric(tester, 'hud-coins'), '0');
 
     await tester.tap(find.byTooltip('Pause'));
     await tester.pump();
@@ -54,8 +54,43 @@ void main() {
         initialProfile: PlayerProfile(bestScore: 250, totalCoins: 90),
       ),
     );
-    expect(find.text('Best score: 250'), findsOneWidget);
-    expect(find.text('Total coins: 90'), findsOneWidget);
+    expect(_metric(tester, 'menu-best-score'), '250');
+    expect(_metric(tester, 'menu-total-coins'), '90');
+  });
+
+  testWidgets('Game over presents score and earned coins, then restarts', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const SharifRushApp());
+    await tester.tap(find.text('Play'));
+    await tester.pump();
+    await tester.pump();
+    final game = tester
+        .widget<GameWidget<SharifRushGame>>(
+          find.byType(GameWidget<SharifRushGame>),
+        )
+        .game!;
+    game.session.advance(0, distanceDelta: 1.5);
+    game.session.collect(20);
+    for (var i = 0; i < 3; i++) {
+      game.session.advance(2);
+      game.session.tryHit();
+    }
+    final finalScore = game.session.score.toString();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('Game over'), findsOneWidget);
+    expect(_metric(tester, 'result-score'), finalScore);
+    expect(_metric(tester, 'result-best-score'), finalScore);
+    expect(_metric(tester, 'result-coins'), '20');
+
+    await tester.tap(find.text('Play again'));
+    await tester.pump();
+    expect(find.text('Game over'), findsNothing);
+    expect(_metric(tester, 'hud-coins'), '0');
+    expect(find.byIcon(Icons.favorite), findsNWidgets(3));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('Background and foreground require explicit resume', (
@@ -94,4 +129,8 @@ void main() {
     expect(find.text('Paused'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
+}
+
+String? _metric(WidgetTester tester, String key) {
+  return tester.widget<Text>(find.byKey(ValueKey(key))).data;
 }

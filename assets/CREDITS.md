@@ -63,3 +63,7 @@ Three new original PNG textures were generated for Sharif Rush with
 The previous artwork remains in the repository as original development
 assets; only the new textures are preloaded into the active gameplay scene.
 No third-party game artwork was used for this redesign.
+
+The refined title screen now reuses the overhead ground, runner and item
+textures directly. The former gateway illustration remains a development asset.
+No new art, fonts or external UI assets are required.

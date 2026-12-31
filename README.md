@@ -147,7 +147,8 @@ benches and campus roofs. Mirrored ground tiles scroll with the world speed;
 the paved path is mapped precisely onto the unchanged three-lane geometry.
 The runner, guard, hazards and items use matching overhead artwork. In-game
 signs reference SUT, Computer Engineering, Azadi Street and the library.
-The main menu features an original illustrated campus gateway. Audio is
+The title screen uses the same overhead scene and sprites as gameplay,
+with a flat scoreboard and consistent pause and results panels. Audio is
 supported on Android; the game remains playable without audio.
 
 ## Acceptance checks
