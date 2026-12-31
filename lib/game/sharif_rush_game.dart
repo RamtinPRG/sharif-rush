@@ -6,7 +6,6 @@ import 'package:flame/game.dart';
 
 import '../services/game_audio.dart';
 import 'art/campus_art.dart';
-import 'components/campus_scenery_component.dart';
 import 'components/chaser_component.dart';
 import 'components/collectible_component.dart';
 import 'components/feedback_burst.dart';
@@ -53,7 +52,7 @@ class SharifRushGame extends FlameGame {
   }
 
   @override
-  Color backgroundColor() => const Color(0xFF202C34);
+  Color backgroundColor() => const Color(0xFF4F6136);
 
   @override
   Future<void> onLoad() async {
@@ -61,8 +60,7 @@ class SharifRushGame extends FlameGame {
     art = await CampusArt.load((path) => images.load(path));
     player = PlayerComponent(movement, session, frames: art.runnerFrames);
     await addAll([
-      TrackComponent(motion),
-      CampusSceneryComponent(motion, art),
+      TrackComponent(motion, art.groundTexture),
       player,
       ChaserComponent(
         movement: movement,

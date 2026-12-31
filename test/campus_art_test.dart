@@ -10,7 +10,10 @@ void main() {
   test('Every sprite is present as a PNG file', () {
     final assets = [
       ...CampusArt.names,
+      CampusArt.legacyRunAtlasName,
       CampusArt.runAtlasName,
+      CampusArt.itemAtlasName,
+      CampusArt.groundAssetName,
       CampusArt.menuAssetName,
     ];
     for (final name in assets) {
@@ -22,7 +25,7 @@ void main() {
         reason: name,
       );
     }
-    expect(assets.toSet(), hasLength(18));
+    expect(assets.toSet(), hasLength(21));
   });
 
   test('Running atlas has the documented dimensions and eight cells', () {
@@ -43,7 +46,7 @@ void main() {
       expect(frame.top, greaterThanOrEqualTo(0));
       expect(frame.right, lessThanOrEqualTo(RunCycle.atlasWidth));
       expect(frame.bottom, lessThanOrEqualTo(RunCycle.atlasHeight));
-      expect(frame.size, const Size(264, 484));
+      expect(frame.size, const Size(340, 480));
       for (var j = 0; j < i; j++) {
         expect(frame.overlaps(frames[j]), isFalse);
       }
@@ -61,15 +64,47 @@ void main() {
     },
   );
 
+  test(
+    'Overhead item atlas contains nine non-overlapping in-bounds sprites',
+    () {
+      final bytes = File('assets/images/campus/${CampusArt.itemAtlasName}.png')
+          .readAsBytesSync();
+      final header = ByteData.sublistView(bytes);
+      expect(header.getUint32(16), ItemAtlas.size);
+      expect(header.getUint32(20), ItemAtlas.size);
+
+      final rects = ItemAtlas.rects.values.toList();
+      expect(rects, hasLength(9));
+      for (var i = 0; i < rects.length; i++) {
+        final rect = rects[i];
+        expect(rect.left, greaterThanOrEqualTo(0));
+        expect(rect.top, greaterThanOrEqualTo(0));
+        expect(rect.right, lessThanOrEqualTo(ItemAtlas.size));
+        expect(rect.bottom, lessThanOrEqualTo(ItemAtlas.size));
+        for (var j = 0; j < i; j++) {
+          expect(rect.overlaps(rects[j]), isFalse);
+        }
+      }
+    },
+  );
+
+  test('Ground strip matches its documented source geometry', () {
+    final bytes = File('assets/images/campus/${CampusArt.groundAssetName}.png')
+        .readAsBytesSync();
+    final header = ByteData.sublistView(bytes);
+    expect(header.getUint32(16), 1024);
+    expect(header.getUint32(20), 1536);
+  });
+
   test('Every obstacle and collectible has a matching asset', () {
     for (final type in ObstacleType.values) {
-      expect(CampusArt.names, contains(type.name));
+      expect(ItemAtlas.rects.keys, contains(type.name));
     }
     for (final type in CollectibleType.values) {
       final name = type == CollectibleType.studentCard
           ? 'student_card'
           : type.name;
-      expect(CampusArt.names, contains(name));
+      expect(ItemAtlas.rects.keys, contains(name));
     }
   });
 }

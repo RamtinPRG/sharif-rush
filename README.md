@@ -142,10 +142,13 @@ were generated for this project; the buildings are stylized fictional campus
 architecture. The pursuer follows the runner decoratively and approaches as
 lives decrease. The runner and chaser use separate four-frame running cycles from one shared
 texture atlas, with identical visual anchors and unmodified logical hitboxes.
-The main menu features an original illustrated campus gateway; in-game signs
-reference SUT, Computer Engineering, Azadi Street and the library. Text layouts
-are cached for static scenery and short-lived collision effects. Audio is supported on Android; the
-game remains playable without audio.
+The game uses a top-down illustrated walkway with landscaped gardens, trees,
+benches and campus roofs. Mirrored ground tiles scroll with the world speed;
+the paved path is mapped precisely onto the unchanged three-lane geometry.
+The runner, guard, hazards and items use matching overhead artwork. In-game
+signs reference SUT, Computer Engineering, Azadi Street and the library.
+The main menu features an original illustrated campus gateway. Audio is
+supported on Android; the game remains playable without audio.
 
 ## Acceptance checks
 

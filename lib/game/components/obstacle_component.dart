@@ -26,13 +26,22 @@ class ObstacleComponent extends ScrollingEntity {
 
     final artwork = sprite;
     if (artwork != null) {
+      _paint.color = const Color(0x49372315);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(w * 0.55, h * 0.63),
+          width: w * 0.87,
+          height: h * 0.82,
+        ),
+        _paint,
+      );
       drawSpriteFitted(
         canvas,
         artwork,
         Rect.fromCenter(
           center: Offset(w / 2, h / 2),
           width: w,
-          height: h * 1.25,
+          height: h * 1.10,
         ),
       );
       return;

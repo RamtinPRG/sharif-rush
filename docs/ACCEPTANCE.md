@@ -53,6 +53,10 @@ flutter build apk --release
   jumping positions, or changing their collision geometry.
 - [ ] Visual frames, moving scenery and feedback freeze immediately on pause
   and continue from their former position on resume.
+- [ ] Ground tiles scroll continuously with obstacles, with no gaps or
+  visible scenery entering the three lanes.
+- [ ] Overhead hazards, collectibles and characters are readable at narrow
+  and wide portrait sizes; hitboxes behave exactly as before.
 - [ ] HUD hearts, coin count and shield indicator agree with the numeric state.
 - [ ] Pause and game-over menu transitions leave all buttons usable.
 - [ ] Campus labels and floating feedback remain readable, including at the

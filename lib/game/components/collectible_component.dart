@@ -29,9 +29,15 @@ class CollectibleComponent extends ScrollingEntity {
 
     final artwork = sprite;
     if (artwork != null) {
-      // A subtle halo identifies the collectible and its interaction area.
-      _paint.color = const Color(0x55F6D55D);
-      canvas.drawCircle(center, w * 0.62, _paint);
+      // Bright rings distinguish rewards from hazards on the warm paving.
+      _paint.color = const Color(0x664A6432);
+      canvas.drawCircle(center, w * 0.64, _paint);
+      _paint
+        ..color = const Color(0xFFF9E68E)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 0.065;
+      canvas.drawCircle(center, w * 0.60, _paint);
+      _paint.style = PaintingStyle.fill;
       drawSpriteFitted(canvas, artwork, Rect.fromLTWH(0, 0, w, h));
       return;
     }

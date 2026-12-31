@@ -59,7 +59,7 @@ class ChaserComponent extends PositionComponent {
       Rect.fromCenter(
         center: Offset(size.x / 2, size.y / 2),
         width: size.x,
-        height: size.y * 1.35,
+        height: size.y * 1.22,
       ),
       _runTime,
     );

@@ -7,13 +7,22 @@ import '../core/item_types.dart';
 
 /// The shared, preloaded original sprite collection for a run.
 class CampusArt {
-  CampusArt._(this._sprites, this.runnerFrames, this.chaserFrames);
+  CampusArt._(
+    this._sprites,
+    this.runnerFrames,
+    this.chaserFrames,
+    this.groundTexture,
+  );
 
-  static const runAtlasName = 'run_cycle';
+  static const legacyRunAtlasName = 'run_cycle';
+  static const runAtlasName = 'run_cycle_overhead';
+  static const itemAtlasName = 'items_overhead';
+  static const groundAssetName = 'ground_strip';
   static const menuAssetName = 'menu_campus';
 
   final List<Sprite> runnerFrames;
   final List<Sprite> chaserFrames;
+  final Image groundTexture;
 
   static const names = [
     'runner',
@@ -39,13 +48,21 @@ class CampusArt {
   static Future<CampusArt> load(
     Future<Image> Function(String) loadImage,
   ) async {
-    final entries = await Future.wait(
-      names.map((name) async {
-        final image = await loadImage('campus/$name.png');
-        return MapEntry(name, Sprite(image));
-      }),
-    );
-    final atlas = await loadImage('campus/$runAtlasName.png');
+    final textures = await Future.wait([
+      loadImage('campus/$runAtlasName.png'),
+      loadImage('campus/$itemAtlasName.png'),
+      loadImage('campus/$groundAssetName.png'),
+    ]);
+    final atlas = textures[0];
+    final items = textures[1];
+    final sprites = {
+      for (final entry in ItemAtlas.rects.entries)
+        entry.key: Sprite(
+          items,
+          srcPosition: Vector2(entry.value.left, entry.value.top),
+          srcSize: Vector2(entry.value.width, entry.value.height),
+        ),
+    };
     List<Sprite> frames({required bool chaser}) => List.unmodifiable([
       for (final rect in RunCycle.frameRects(chaser: chaser))
         Sprite(
@@ -55,9 +72,10 @@ class CampusArt {
         ),
     ]);
     return CampusArt._(
-      Map.fromEntries(entries),
+      sprites,
       frames(chaser: false),
       frames(chaser: true),
+      textures[2],
     );
   }
 
@@ -98,8 +116,25 @@ class RunCycle {
 
   static List<Rect> frameRects({required bool chaser}) => [
     for (var column = 0; column < frameCount; column++)
-      Rect.fromLTWH(column * 384.0 + 60, (chaser ? 512.0 : 0.0) + 16, 264, 484),
+      Rect.fromLTWH(column * 384.0 + 22, (chaser ? 512.0 : 0.0) + 16, 340, 480),
   ];
+}
+
+/// Tight, non-overlapping crops of the 1254 x 1254 overhead item atlas.
+/// Keeping each object's original aspect ratio prevents distorted icons.
+class ItemAtlas {
+  static const int size = 1254;
+  static const rects = {
+    'cone': Rect.fromLTWH(90, 88, 282, 290),
+    'crate': Rect.fromLTWH(468, 64, 320, 332),
+    'bin': Rect.fromLTWH(861, 64, 324, 330),
+    'notes': Rect.fromLTWH(85, 462, 284, 326),
+    'book': Rect.fromLTWH(479, 458, 296, 343),
+    'coffee': Rect.fromLTWH(892, 449, 263, 353),
+    'phone': Rect.fromLTWH(128, 858, 211, 339),
+    'laptop': Rect.fromLTWH(450, 854, 354, 346),
+    'student_card': Rect.fromLTWH(851, 879, 340, 279),
+  };
 }
 
 final _runnerShadow = Paint()..color = const Color(0x44000000);
@@ -116,9 +151,9 @@ void drawRunningSprite(
 
   canvas.drawOval(
     Rect.fromCenter(
-      center: Offset(box.center.dx, box.bottom - box.height * 0.10),
-      width: box.width * 0.64,
-      height: box.height * 0.10,
+      center: box.center + Offset(box.width * 0.04, box.height * 0.10),
+      width: box.width * 0.82,
+      height: box.height * 0.65,
     ),
     _runnerShadow,
   );

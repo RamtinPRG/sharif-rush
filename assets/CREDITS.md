@@ -12,7 +12,7 @@ reproductions. No real person's likeness is intended.
 - Collectibles: notes, textbook, coffee, phone, laptop and student card.
 - Environment: tree, bench, building, lamp and directional sign.
 
-The road, walking paths, HUD, signs and gameplay logic are rendered in
+The ground illustration, HUD, signs and gameplay logic are rendered in
 Flutter/Flame. The sprites are bundled locally, so the game works offline.
 
 ## Sound effects
@@ -48,3 +48,18 @@ their own licenses; this statement does not grant a license to the whole project
   photograph, rendering or logo is included in the game.
 - Generated with [ChatGPT image generation](https://chatgpt.com/) for this
   project; see the [OpenAI terms](https://openai.com/policies/terms-of-use/).
+
+
+## Top-down visual redesign
+
+Three new original PNG textures were generated for Sharif Rush with
+[ChatGPT image generation](https://chatgpt.com/):
+
+- `ground_strip.png`: continuous illustrated campus pavement, gardens,
+  trees, benches and brick roofs.
+- `run_cycle_overhead.png`: eight overhead running poses, four per character.
+- `items_overhead.png`: nine overhead hazard and collectible sprites.
+
+The previous artwork remains in the repository as original development
+assets; only the new textures are preloaded into the active gameplay scene.
+No third-party game artwork was used for this redesign.
