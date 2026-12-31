@@ -1,4 +1,13 @@
-enum ObstacleType { cone, crate, bin }
+/// Height requirements relative to the runner's jump apex.
+enum ObstacleType {
+  cone(0.35),
+  crate(0.50),
+  bin(0.70);
+
+  const ObstacleType(this.jumpClearance);
+
+  final double jumpClearance;
+}
 
 enum CollectibleType {
   notes(5),

@@ -69,23 +69,28 @@ class _SharifRushAppState extends State<SharifRushApp>
     if (command != null) unawaited(GameAudio.music(command));
   }
 
-  // Consume each horizontal gesture at most once.
+  // Consume each swipe at most once, using its dominant axis.
   static const double _swipeThreshold = 24;
-  double _dragDistance = 0;
+  Offset _dragDistance = Offset.zero;
   bool _swipeConsumed = false;
 
   void _onDragStart(DragStartDetails details) {
-    _dragDistance = 0;
+    _dragDistance = Offset.zero;
     _swipeConsumed = false;
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
     if (_flow.status != GameStatus.playing || _swipeConsumed) return;
-    _dragDistance += details.delta.dx;
-    if (_dragDistance.abs() < _swipeThreshold) return;
+    _dragDistance += details.delta;
+    final dx = _dragDistance.dx;
+    final dy = _dragDistance.dy;
+    if (dx.abs() < _swipeThreshold && dy.abs() < _swipeThreshold) return;
 
     _swipeConsumed = true;
-    if (_dragDistance < 0) {
+    if (dy.abs() > dx.abs()) {
+      if (dy < 0) _flow.game?.jumpUp();
+      // Downward swipes deliberately do nothing.
+    } else if (dx < 0) {
       _flow.game?.moveLeft();
     } else {
       _flow.game?.moveRight();
@@ -151,8 +156,8 @@ class _SharifRushAppState extends State<SharifRushApp>
             onPause: status == GameStatus.playing ? _flow.pause : null,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onHorizontalDragStart: _onDragStart,
-              onHorizontalDragUpdate: _onDragUpdate,
+              onPanStart: _onDragStart,
+              onPanUpdate: _onDragUpdate,
               child: GameWidget<SharifRushGame>(game: game),
             ),
           ),
@@ -318,7 +323,8 @@ class _SharifRushAppState extends State<SharifRushApp>
         backgroundColor: RushUi.ink,
         title: const Text('How to play'),
         content: const Text(
-          'Swipe left or right to switch lanes. Avoid obstacles, collect '
+          'Swipe left or right to switch lanes. Swipe up to jump over '
+          'obstacles. Time your jumps, collect '
           'items for coins, and pick up a shield to block one hit. '
           'You have three lives.',
           style: TextStyle(color: RushUi.paper, height: 1.4),

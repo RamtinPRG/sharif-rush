@@ -14,6 +14,7 @@ import 'components/player_component.dart';
 import 'components/scrolling_entity.dart';
 import 'components/shield_component.dart';
 import 'components/track_component.dart';
+import 'core/jump_motion.dart';
 import 'core/lane_movement.dart';
 import 'core/run_session.dart';
 import 'core/world_motion.dart';
@@ -29,6 +30,7 @@ class SharifRushGame extends FlameGame {
   }
 
   final LaneMovement movement = LaneMovement();
+  final JumpMotion jump = JumpMotion();
   final WorldMotion motion = WorldMotion();
   final SpawnSystem spawnSystem = SpawnSystem();
   final RunSession session = RunSession();
@@ -58,12 +60,18 @@ class SharifRushGame extends FlameGame {
   Future<void> onLoad() async {
     await super.onLoad();
     art = await CampusArt.load((path) => images.load(path));
-    player = PlayerComponent(movement, session, frames: art.runnerFrames);
+    player = PlayerComponent(
+      movement,
+      session,
+      jump: jump,
+      frames: art.runnerFrames,
+    );
     await addAll([
       TrackComponent(motion, art.groundTexture),
       player,
       ChaserComponent(
         movement: movement,
+        jump: jump,
         session: session,
         frames: art.chaserFrames,
       ),
@@ -94,6 +102,7 @@ class SharifRushGame extends FlameGame {
     // starting speed for this simulation substep.
     final stepSpeed = motion.speed;
     session.advance(dt, distanceDelta: stepSpeed * dt);
+    jump.update(dt);
     super.update(dt);
     motion.advance(dt);
 
@@ -137,6 +146,10 @@ class SharifRushGame extends FlameGame {
   void _onCollisionEvent(CollisionEvent event) {
     add(FeedbackBurst(event, math.max(12.0, player.size.x * 0.75)));
     unawaited(GameAudio.play(event.kind));
+  }
+
+  void jumpUp() {
+    if (_runActive && !session.isGameOver) jump.tryJump();
   }
 
   void moveLeft() {

@@ -35,6 +35,7 @@ void main() {
         find.textContaining('Swipe left or right to switch lanes'),
         findsOneWidget,
       );
+      expect(find.textContaining('Swipe up to jump'), findsOneWidget);
       await tester.tap(find.text('Got it'));
       await tester.pumpAndSettle();
       expect(find.text('How to play'), findsNothing);
@@ -84,6 +85,38 @@ void main() {
       same(game),
     );
 
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Upward swipes jump and sideways swipes still change lanes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const SharifRushApp());
+    await tester.tap(find.text('Play'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 230));
+
+    final finder = find.byType(GameWidget<SharifRushGame>);
+    final game = tester.widget<GameWidget<SharifRushGame>>(finder).game!;
+    final center = tester.getCenter(finder);
+
+    Future<void> swipe(Offset direction) async {
+      final gesture = await tester.startGesture(center);
+      await gesture.moveBy(direction * 40);
+      await gesture.moveBy(direction * 80);
+      await gesture.up();
+      await tester.pump();
+    }
+
+    await swipe(const Offset(0, -1));
+    expect(game.jump.isJumping, isTrue);
+    expect(game.movement.targetLane, 1);
+
+    await swipe(const Offset(1, 0));
+    expect(game.movement.targetLane, 2);
+    await swipe(const Offset(0, 1));
+    expect(game.movement.targetLane, 2);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

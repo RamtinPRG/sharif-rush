@@ -10,6 +10,8 @@ stylized Sharif University campus while a campus security guard follows behind.
   on the title screen opens the quick control guide.
 - Swipe left or right to move one lane. Repeated swipes cannot move the runner
   beyond the outer lanes.
+- Swipe up to jump over obstacles. Time the jump carefully: taller obstacles
+  require more height. You can still switch lanes and collect items in the air.
 - Avoid cones, crates and trash bins. Pick up campus items to earn coins.
 - An unprotected obstacle hit costs one life; the runner briefly blinks while
   invulnerable. Losing all three lives ends the run.
@@ -53,7 +55,7 @@ fetch build dependencies, but not to play the installed game.
 | `lib/main.dart` | Load the permanent profile and launch the app. |
 | `lib/app/` | Four game states, transitions, HUD, menus and swipe gestures. |
 | `lib/game/sharif_rush_game.dart` | Flame lifecycle, component updates and simulation loop. |
-| `lib/game/core/` | Lane movement, normalized geometry, speed, run state and profile model. |
+| `lib/game/core/` | Lane movement, jump motion, geometry, speed, run state and profile model. |
 | `lib/game/systems/` | Collision resolution, controlled random spawning and difficulty. |
 | `lib/game/components/` | Player, chaser, track, scenery, hazards, collectibles and effects. |
 | `lib/game/art/` | Shared local sprite loading and rendering helpers. |
@@ -75,6 +77,14 @@ component dimensions. Contacts are resolved once per object, even if Flame
 defers removal. Collectibles remain available during damage invulnerability.
 A collected item is removed, whereas an obstacle remains visible until it
 scrolls offscreen. Each run starts with a fresh world and center lane.
+
+Jump height follows a smooth parabolic arc over 0.78 seconds, followed by a
+0.12-second landing recovery. The centered hitbox stays the same size;
+obstacle contacts are skipped only while the jump clears their height
+requirement (cone: 35%, crate: 50%, bin: 70% of the apex). Landing too early
+can still cause a collision. Collectibles and shields remain available
+throughout the jump. Upward swipes trigger one jump, horizontal swipes
+change lanes, and downward swipes have no effect.
 
 ## Collectible values
 
@@ -150,8 +160,11 @@ is not restored.
 See [asset credits](assets/CREDITS.md). All campus sprites and audio cues
 were generated for this project; the buildings are stylized fictional campus
 architecture. The pursuer follows the runner decoratively and approaches as
-lives decrease. The runner and chaser use separate four-frame running cycles from one shared
-texture atlas, with identical visual anchors and unmodified logical hitboxes.
+lives decrease. The runner and chaser use separate four-frame running cycles
+from one shared texture atlas, with identical visual anchors and unmodified
+logical hitboxes. During a jump the sprite grows by up to 34% and rises
+slightly, while its ground shadow shrinks, fades and softens. The guard
+repeats the same jump arc 0.24 seconds later; both animations freeze on pause.
 The game uses a top-down illustrated walkway with landscaped gardens, trees,
 benches and campus roofs. Mirrored ground tiles scroll with the world speed;
 the paved path is mapped precisely onto the unchanged three-lane geometry.

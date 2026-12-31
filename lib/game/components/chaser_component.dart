@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../art/campus_art.dart';
+import '../core/jump_motion.dart';
 import '../core/lane_movement.dart';
 import '../core/run_session.dart';
 import '../core/track_geometry.dart';
@@ -12,11 +13,13 @@ import '../core/track_geometry.dart';
 class ChaserComponent extends PositionComponent {
   ChaserComponent({
     required this.movement,
+    required this.jump,
     required this.session,
     required this.frames,
   }) : super(anchor: Anchor.center, priority: 2);
 
   final LaneMovement movement;
+  final JumpMotion jump;
   final RunSession session;
   final List<Sprite> frames;
   TrackGeometry _track = const TrackGeometry(0, 0);
@@ -62,6 +65,7 @@ class ChaserComponent extends PositionComponent {
         height: size.y * 1.22,
       ),
       _runTime,
+      jumpHeight: jump.chaserHeight,
     );
   }
 }

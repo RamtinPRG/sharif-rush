@@ -78,6 +78,10 @@ class CollisionSystem {
     }
 
     for (final obstacle in contacts.whereType<ObstacleComponent>()) {
+      // A correctly timed jump clears low obstacles without spending a
+      // shield. Do not claim the contact yet: landing while the obstacle
+      // still overlaps the runner must still be able to cause damage.
+      if (player.jump.height >= obstacle.type.jumpClearance) continue;
       if (!obstacle.claimContact()) continue;
       // An obstacle is resolved at most once, even during invulnerability.
       // Keep it visible until it scrolls offscreen.

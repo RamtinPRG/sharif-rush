@@ -26,6 +26,12 @@ flutter build apk --release
 | --- | --- | --- |
 | [ ] | Launch and tap Play | Portrait campus track, three lives, zero coins; score starts at zero and rises during play. |
 | [ ] | Swipe left and right | One lane transition per gesture; player starts in center. |
+| [ ] | Swipe up | Runner jumps once without changing lanes; grows at the apex and returns to ground size. |
+| [ ] | Watch the guard and shadows during a jump | Guard jumps after a short delay; both ground shadows soften, shrink and return to normal as the characters land. |
+| [ ] | Swipe up repeatedly while airborne | No double jump; another jump is available after landing recovery. |
+| [ ] | Time jumps over cones, crates and bins | Adequate height clears the obstacle without spending a life or shield; jumping too early or too late can still cause damage. |
+| [ ] | Swipe sideways during a jump, and swipe down | Sideways input changes lanes; downward input does nothing; items can still be collected. |
+| [ ] | Pause during a jump, then resume or restart | Both jump arcs freeze during pause, continue on resume, and reset on restart. |
 | [ ] | Keep swiping outward | Player stays inside the leftmost/rightmost lane. |
 | [ ] | Hit an obstacle without a shield | Exactly one life is lost and damage feedback appears. |
 | [ ] | Remain in the same obstacle or touch another within the damage window | No additional life is lost while invulnerable (1.5 seconds of active play). |
@@ -54,13 +60,13 @@ flutter build apk --release
 
 - [ ] The overhead title vignette loads and the Play button fits a narrow screen.
 - [ ] Both characters cycle through four different poses without clipping,
-  jumping positions, or changing their collision geometry.
+  unintended position jumps, or changing their collision geometry.
 - [ ] Visual frames, moving scenery and feedback freeze immediately on pause
   and continue from their former position on resume.
 - [ ] Ground tiles scroll continuously with obstacles, with no gaps or
   visible scenery entering the three lanes.
 - [ ] Overhead hazards, collectibles and characters are readable at narrow
-  and wide portrait sizes; hitboxes behave exactly as before.
+  and wide portrait sizes; scaling during jumps does not enlarge hitboxes.
 - [ ] HUD hearts, coin count and shield indicator agree with the numeric state;
   long score and coin counters fit without wrapping or overlapping.
 - [ ] Title, run-entry, pause and game-over transitions leave all buttons usable; the
@@ -80,7 +86,7 @@ collision tests cover these exact cases in addition to device playtesting.
 - [ ] Verify the repository has the latest committed version and no missing
   tracked assets or lockfile.
 - [ ] Record a demonstration no longer than 60 seconds showing gameplay,
-  controls, a pickup, damage, pause/resume and game over.
+  controls, a jump, a pickup, damage, pause/resume and game over.
 - [ ] Prepare the release APK and cleaned source archive.
 - [ ] Confirm the GitHub and video links are accessible to the grader.
 - [ ] Submit the required file(s) and links through Quera.

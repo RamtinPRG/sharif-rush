@@ -34,6 +34,36 @@ void main() {
     flow.dispose();
   });
 
+  test('Jump freezes on pause and resets on restart', () {
+    final flow = GameFlowController()..start();
+    final game = flow.game!;
+    flow.pause();
+    game.jumpUp();
+    expect(game.jump.isJumping, isFalse);
+
+    flow.resume();
+    game.jumpUp();
+    expect(game.jump.isJumping, isTrue);
+    game.jump.update(0.30);
+    final height = game.jump.height;
+    final chaserHeight = game.jump.chaserHeight;
+    flow.pause();
+    game.update(1);
+    game.jumpUp();
+    expect(game.jump.height, height);
+    expect(game.jump.chaserHeight, chaserHeight);
+    flow.resume();
+    expect(flow.game, same(game));
+    expect(game.jump.height, height);
+
+    flow.pause();
+    flow.restart();
+    expect(flow.game!.jump.height, 0);
+    expect(flow.game!.jump.chaserHeight, 0);
+    expect(flow.game!.jump.canJump, isTrue);
+    flow.dispose();
+  });
+
   test('Game over records the run exactly once', () {
     final flow = GameFlowController()..start();
     final session = flow.game!.session;

@@ -7,6 +7,19 @@ import 'package:sharif_rush/game/art/campus_art.dart';
 import 'package:sharif_rush/game/core/item_types.dart';
 
 void main() {
+  test(
+    'Jump rendering scales and raises artwork without changing its base',
+    () {
+      const ground = Rect.fromLTWH(10, 20, 40, 48);
+      expect(raisedRunnerBox(ground, 0), ground);
+      final apex = raisedRunnerBox(ground, 1);
+      expect(apex.width, closeTo(ground.width * 1.34, 1e-8));
+      expect(apex.height, closeTo(ground.height * 1.34, 1e-8));
+      expect(apex.center.dx, ground.center.dx);
+      expect(apex.center.dy, lessThan(ground.center.dy));
+    },
+  );
+
   test('Every sprite is present as a PNG file', () {
     final assets = [
       ...CampusArt.names,

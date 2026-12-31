@@ -137,30 +137,61 @@ class ItemAtlas {
   };
 }
 
-final _runnerShadow = Paint()..color = const Color(0x44000000);
+final _runnerShadow = Paint();
 
-/// Real frame-by-frame animation using simulation time. Only the artwork
-/// changes; the component's logical size and collision box are unchanged.
+/// Render-only perspective cue. Gameplay coordinates and hitbox remain fixed.
+double jumpVisualScale(double height) => 1 + 0.34 * height;
+
+Rect raisedRunnerBox(Rect box, double height) {
+  final scale = jumpVisualScale(height);
+  return Rect.fromCenter(
+    center: box.center.translate(0, -box.height * 0.10 * height),
+    width: box.width * scale,
+    height: box.height * scale,
+  );
+}
+
+/// The shadow stays on the ground, becoming smaller, lighter and softer
+/// as the body rises. Its offset also separates it from the airborne sprite.
+void drawRunnerShadow(Canvas canvas, Rect box, double height) {
+  _runnerShadow
+    ..color = Color.fromARGB((68 - 34 * height).round(), 0, 0, 0)
+    ..maskFilter = height > 0.02
+        ? MaskFilter.blur(BlurStyle.normal, box.width * 0.055 * height)
+        : null;
+  canvas.drawOval(
+    Rect.fromCenter(
+      center:
+          box.center +
+          Offset(
+            box.width * (0.04 + 0.16 * height),
+            box.height * (0.10 + 0.12 * height),
+          ),
+      width: box.width * 0.82 * (1 - 0.20 * height),
+      height: box.height * 0.65 * (1 - 0.20 * height),
+    ),
+    _runnerShadow,
+  );
+}
+
+/// Real frame-by-frame animation using simulation time. While airborne the
+/// runner holds a stride pose; only the sprite is scaled, not the hitbox.
 void drawRunningSprite(
   Canvas canvas,
   List<Sprite> frames,
   Rect box,
-  double time,
-) {
+  double time, {
+  double jumpHeight = 0,
+  bool visible = true,
+}) {
   if (frames.length != RunCycle.frameCount) return;
 
-  canvas.drawOval(
-    Rect.fromCenter(
-      center: box.center + Offset(box.width * 0.04, box.height * 0.10),
-      width: box.width * 0.82,
-      height: box.height * 0.65,
-    ),
-    _runnerShadow,
-  );
-  final bob = math.sin(time * math.pi * 8) * box.height * 0.012;
-  drawSpriteFitted(
-    canvas,
-    frames[RunCycle.frameIndex(time)],
-    box.shift(Offset(0, bob)),
-  );
+  drawRunnerShadow(canvas, box, jumpHeight);
+  if (!visible) return;
+
+  final raised = raisedRunnerBox(box, jumpHeight);
+  final bob =
+      math.sin(time * math.pi * 8) * box.height * 0.012 * (1 - jumpHeight);
+  final frame = jumpHeight > 0.05 ? 0 : RunCycle.frameIndex(time);
+  drawSpriteFitted(canvas, frames[frame], raised.shift(Offset(0, bob)));
 }

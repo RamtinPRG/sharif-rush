@@ -6,6 +6,7 @@ import 'package:sharif_rush/game/components/player_component.dart';
 import 'package:sharif_rush/game/components/scrolling_entity.dart';
 import 'package:sharif_rush/game/components/shield_component.dart';
 import 'package:sharif_rush/game/core/item_types.dart';
+import 'package:sharif_rush/game/core/jump_motion.dart';
 import 'package:sharif_rush/game/core/lane_movement.dart';
 import 'package:sharif_rush/game/core/run_session.dart';
 import 'package:sharif_rush/game/core/world_motion.dart';
@@ -41,8 +42,11 @@ T _place<T extends PositionComponent>(T component, {double x = 100}) {
   return component;
 }
 
-ObstacleComponent _obstacle({double x = 100}) => _place(
-  ObstacleComponent(lane: 1, motion: WorldMotion(), type: ObstacleType.cone),
+ObstacleComponent _obstacle({
+  double x = 100,
+  ObstacleType type = ObstacleType.cone,
+}) => _place(
+  ObstacleComponent(lane: 1, motion: WorldMotion(), type: type),
   x: x,
 );
 
@@ -91,6 +95,51 @@ void main() {
     resolve([_obstacle()]);
     expect(session.lives, 1);
     expect(events, hasLength(2));
+  });
+
+  test('Apex clears all obstacles without losing a shield or life', () {
+    session.activateShield();
+    expect(player.jump.tryJump(), isTrue);
+    player.jump.update(JumpMotion.duration / 2);
+    final obstacles = ObstacleType.values
+        .map((type) => _obstacle(type: type))
+        .toList();
+    resolve(obstacles);
+
+    expect(session.lives, 3);
+    expect(session.hasShield, isTrue);
+    expect(obstacles.map((item) => item.contactHandled), everyElement(isFalse));
+    expect(events, isEmpty);
+
+    final item = _place(_TestCollectible(CollectibleType.book));
+    resolve([item]);
+    expect(session.coins, 10);
+    expect(item.contactHandled, isTrue);
+  });
+
+  test('Landing on an overlapping obstacle still causes damage', () {
+    final obstacle = _obstacle();
+    player.jump.tryJump();
+    player.jump.update(JumpMotion.duration / 2);
+    resolve([obstacle]);
+    expect(obstacle.contactHandled, isFalse);
+    expect(session.lives, 3);
+
+    player.jump.update(JumpMotion.duration / 2 + 0.001);
+    resolve([obstacle]);
+    expect(obstacle.contactHandled, isTrue);
+    expect(session.lives, 2);
+  });
+
+  test('A low jump clears a cone but not a taller bin', () {
+    final cone = _obstacle();
+    final bin = _obstacle(type: ObstacleType.bin);
+    player.jump.tryJump();
+    player.jump.update(0.10);
+    resolve([cone, bin]);
+    expect(cone.contactHandled, isFalse);
+    expect(bin.contactHandled, isTrue);
+    expect(session.lives, 2);
   });
 
   test('Every collectible awards its fixed value exactly once', () {
