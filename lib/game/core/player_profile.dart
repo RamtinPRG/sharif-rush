@@ -8,10 +8,9 @@ class PlayerProfile {
   const PlayerProfile({
     this.bestScore = 0,
     this.totalCoins = 0,
-    int unlockedMask = 1,
-    RunnerCharacter selectedCharacter = RunnerCharacter.student,
-  }) : _unlockedMask = unlockedMask,
-       _selectedCharacter = selectedCharacter;
+    this._unlockedMask = 1,
+    this._selectedCharacter = RunnerCharacter.student,
+  });
 
   final int bestScore;
   final int totalCoins;
