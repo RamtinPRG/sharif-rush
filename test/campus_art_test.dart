@@ -16,7 +16,7 @@ void main() {
       final apex = raisedRunnerBox(ground, 1);
       expect(apex.width, closeTo(ground.width * 1.34, 1e-8));
       expect(apex.height, closeTo(ground.height * 1.34, 1e-8));
-      expect(apex.center.dx, ground.center.dx);
+      expect(apex.center.dx, closeTo(ground.center.dx, 1e-8));
       expect(apex.center.dy, lessThan(ground.center.dy));
     },
   );
