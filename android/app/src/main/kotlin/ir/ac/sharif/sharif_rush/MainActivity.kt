@@ -8,6 +8,7 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     private var pool: SoundPool? = null
+    private var music: CampusMusic? = null
     private var channel: MethodChannel? = null
     private val soundIds = mutableMapOf<String, Int>()
     private val loadedIds = mutableSetOf<Int>()
@@ -26,6 +27,7 @@ class MainActivity : FlutterActivity() {
             )
             .build()
         pool = sounds
+        music = CampusMusic(this)
         sounds.setOnLoadCompleteListener { _, sampleId, status ->
             if (status == 0) loadedIds.add(sampleId)
         }
@@ -56,6 +58,14 @@ class MainActivity : FlutterActivity() {
                         stopSounds()
                         result.success(null)
                     }
+                    "music" -> {
+                        val mode = call.arguments as? String
+                        if (mode != null && music?.command(mode) == true) {
+                            result.success(null)
+                        } else {
+                            result.notImplemented()
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }
@@ -67,7 +77,13 @@ class MainActivity : FlutterActivity() {
         recentStreams.clear()
     }
 
+    override fun onResume() {
+        super.onResume()
+        music?.onResume()
+    }
+
     override fun onPause() {
+        music?.onPause()
         stopSounds()
         super.onPause()
     }
@@ -76,6 +92,8 @@ class MainActivity : FlutterActivity() {
         channel?.setMethodCallHandler(null)
         channel = null
         stopSounds()
+        music?.stop()
+        music = null
         pool?.release()
         pool = null
         super.onDestroy()

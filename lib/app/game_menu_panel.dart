@@ -55,7 +55,9 @@ class GameMenuPanel extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: TweenAnimationBuilder<double>(
               tween: Tween(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 160),
+              duration: MediaQuery.of(context).disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 160),
               curve: Curves.easeOutCubic,
               child: panel,
               builder: (context, value, child) => Opacity(

@@ -1,8 +1,9 @@
 import 'package:flutter/services.dart';
 
 import '../game/systems/collision_system.dart';
+import 'music_director.dart';
 
-/// Optional Android sound effects. Gameplay never waits for audio.
+/// Optional Android audio. Gameplay never waits for effects or music.
 class GameAudio {
   static const _channel = MethodChannel('sharif_rush/sfx');
 
@@ -20,6 +21,16 @@ class GameAudio {
     }
   }
 
+  /// Background music has a separate transport from the short effects.
+  static Future<void> music(MusicCommand command) async {
+    try {
+      await _channel.invokeMethod<void>('music', command.name);
+    } catch (_) {
+      // Music is optional, including on unsupported platforms or tests.
+    }
+  }
+
+  /// Stop transient effects without resetting the paused music position.
   static Future<void> stopAll() async {
     try {
       await _channel.invokeMethod<void>('stop');

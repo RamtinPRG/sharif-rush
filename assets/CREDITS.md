@@ -22,6 +22,17 @@ volume-adjusted and exported as short local WAV clips in the Android raw
 resources directory. The shield badge and visual feedback are original
 procedurally drawn game artwork. No existing game soundtrack is used.
 
+## Background music
+
+- `music_menu.ogg`: original warm instrumental title-screen loop (about 24 seconds).
+- `music_game.ogg`: original upbeat instrumental gameplay loop (about 32 seconds).
+
+Both tracks were generated specifically for this project with
+[OpenAI Sound via ChatGPT](https://chatgpt.com/), edited with a short wrap
+crossfade and encoded as Ogg Vorbis for offline Android playback. No existing
+song or external music pack was used. The generation source and its terms
+are listed below.
+
 ## Source links
 
 - Campus sprite atlas: [OpenAI ChatGPT image generation](https://chatgpt.com/).

@@ -45,6 +45,10 @@ flutter build apk --release
 | [ ] | Test different device widths | Menu actions, HUD and three lanes remain visible and usable; no clipping or horizontal overflow. |
 | [ ] | Turn on airplane mode and start a run | The installed game, local graphics, audio and profile saving work offline. |
 | [ ] | Play with sound enabled | Pickup, shield and damage cues play; missing audio never prevents gameplay. |
+| [ ] | Listen on the title screen, then tap Play | Title music loops; gameplay music replaces it and effects remain audible. |
+| [ ] | Pause/resume; background and reopen | Music pauses with the game and continues from its position only after Resume. |
+| [ ] | Finish, restart and return to menu | Music stops at game over, starts fresh on restart, and switches back to the menu track. |
+| [ ] | Tap the title-screen help icon | A compact guide opens and dismisses without starting a run. |
 
 ## Visual polish regression checks
 
@@ -59,7 +63,7 @@ flutter build apk --release
   and wide portrait sizes; hitboxes behave exactly as before.
 - [ ] HUD hearts, coin count and shield indicator agree with the numeric state;
   long score and coin counters fit without wrapping or overlapping.
-- [ ] Pause and game-over menu transitions leave all buttons usable; the
+- [ ] Title, run-entry, pause and game-over transitions leave all buttons usable; the
   results panel emphasizes the final score and accurately reports run coins.
 - [ ] Campus labels and floating feedback remain readable, including at the
   left and right lane boundaries.

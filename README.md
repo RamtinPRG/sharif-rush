@@ -6,7 +6,8 @@ stylized Sharif University campus while a campus security guard follows behind.
 
 ## How to play
 
-- Tap **Play** to begin in the center lane with three lives.
+- Tap **Play** to begin in the center lane with three lives. The help icon
+  on the title screen opens the quick control guide.
 - Swipe left or right to move one lane. Repeated swipes cannot move the runner
   beyond the outer lanes.
 - Avoid cones, crates and trash bins. Pick up campus items to earn coins.
@@ -120,7 +121,16 @@ held shield. Gameplay effects and the four-frame running cycles are driven
 by simulation time and stop when the run is paused or ended.
 
 Short offline audio cues are played by Android SoundPool through a Flutter
-method channel. The game continues if audio is unavailable.
+method channel. A separate Android MediaPlayer plays the bundled title and
+gameplay music at background volume. The title track loops while the menu is
+visible, a new run starts the game track, pause/background interruptions
+retain its position, and game over stops it. The game continues if audio is
+unavailable.
+
+The menu and each new run fade in over 220 ms, independently of the Flame
+simulation; pause/resume retains the same game widget. The pause and game-over
+panels retain their shorter entrance animations. Reduced-motion preferences
+disable the transitions.
 
 ## State and persistence
 

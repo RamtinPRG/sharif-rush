@@ -18,6 +18,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'Control guide is accessible without cluttering the title screen',
+    (tester) async {
+      await tester.pumpWidget(const SharifRushApp());
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(
+        find.text('Swipe left or right to dodge obstacles and collect items.'),
+        findsNothing,
+      );
+
+      await tester.tap(find.byTooltip('How to play'));
+      await tester.pumpAndSettle();
+      expect(find.text('How to play'), findsOneWidget);
+      expect(
+        find.textContaining('Swipe left or right to switch lanes'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Got it'));
+      await tester.pumpAndSettle();
+      expect(find.text('How to play'), findsNothing);
+      expect(find.text('Play'), findsOneWidget);
+      expect(find.byType(GameWidget<SharifRushGame>), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('Main menu starts, pauses and resumes a run', (tester) async {
     await tester.pumpWidget(const SharifRushApp());
 
@@ -30,6 +56,12 @@ void main() {
     await tester.pump();
 
     expect(find.byType(GameWidget<SharifRushGame>), findsOneWidget);
+    final game = tester
+        .widget<GameWidget<SharifRushGame>>(
+          find.byType(GameWidget<SharifRushGame>),
+        )
+        .game;
+    await tester.pump(const Duration(milliseconds: 230));
     expect(find.byIcon(Icons.favorite), findsNWidgets(3));
     expect(_metric(tester, 'hud-coins'), '0');
 
@@ -43,6 +75,14 @@ void main() {
     await tester.tap(find.text('Resume'));
     await tester.pump();
     expect(find.text('Paused'), findsNothing);
+    expect(
+      tester
+          .widget<GameWidget<SharifRushGame>>(
+            find.byType(GameWidget<SharifRushGame>),
+          )
+          .game,
+      same(game),
+    );
 
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());

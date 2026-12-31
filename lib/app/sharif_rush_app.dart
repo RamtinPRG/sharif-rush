@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flame/game.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/core/game_status.dart';
 import '../game/core/player_profile.dart';
 import '../game/sharif_rush_game.dart';
+import '../services/game_audio.dart';
+import '../services/music_director.dart';
 import '../services/profile_store.dart';
 import 'campus_title_art.dart';
 import 'game_flow_controller.dart';
@@ -30,6 +34,8 @@ class SharifRushApp extends StatefulWidget {
 class _SharifRushAppState extends State<SharifRushApp>
     with WidgetsBindingObserver {
   late final GameFlowController _flow;
+  final MusicDirector _musicDirector = MusicDirector();
+  bool _foreground = true;
 
   @override
   void initState() {
@@ -39,15 +45,28 @@ class _SharifRushAppState extends State<SharifRushApp>
       persistProfile: widget.profileStore?.save,
       storageUnavailable: widget.storageUnavailable,
     );
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    _foreground = lifecycle == null || lifecycle == AppLifecycleState.resumed;
     WidgetsBinding.instance.addObserver(this);
+    _flow.addListener(_syncMusic);
+    _syncMusic();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) {
-      _flow.pause();
-    }
+    _foreground = state == AppLifecycleState.resumed;
+    if (!_foreground) _flow.pause();
+    _syncMusic();
     // Returning to the foreground deliberately does not resume a run.
+  }
+
+  void _syncMusic() {
+    final command = _musicDirector.update(
+      status: _flow.status,
+      foreground: _foreground,
+      run: _flow.game,
+    );
+    if (command != null) unawaited(GameAudio.music(command));
   }
 
   // Consume each horizontal gesture at most once.
@@ -76,6 +95,8 @@ class _SharifRushAppState extends State<SharifRushApp>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _flow.removeListener(_syncMusic);
+    unawaited(GameAudio.music(MusicCommand.stop));
     _flow.dispose();
     super.dispose();
   }
@@ -96,7 +117,7 @@ class _SharifRushAppState extends State<SharifRushApp>
               onPopInvokedWithResult: (didPop, result) {
                 if (!didPop) _flow.handleBack();
               },
-              child: _buildScreen(),
+              child: _buildScreen(context),
             ),
           ),
         ),
@@ -104,30 +125,71 @@ class _SharifRushAppState extends State<SharifRushApp>
     );
   }
 
-  Widget _buildScreen() {
+  Widget _buildScreen(BuildContext context) {
     final status = _flow.status;
-    if (status == GameStatus.menu) return _mainMenu();
+    if (status == GameStatus.menu) {
+      return _enterScreen(
+        context,
+        const ValueKey('main-menu'),
+        _mainMenu(),
+        slide: true,
+      );
+    }
 
     final game = _flow.game!;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // A new game gets a new widget and engine lifecycle; pause/resume
-        // retains the existing game instance and component tree.
-        RunHud(
-          key: ObjectKey(game),
-          session: game.session,
-          onPause: status == GameStatus.playing ? _flow.pause : null,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onHorizontalDragStart: _onDragStart,
-            onHorizontalDragUpdate: _onDragUpdate,
-            child: GameWidget<SharifRushGame>(game: game),
+    return _enterScreen(
+      context,
+      ObjectKey(game),
+      Stack(
+        fit: StackFit.expand,
+        children: [
+          // A new game gets a new widget and engine lifecycle; pause/resume
+          // retains the existing game instance and component tree.
+          RunHud(
+            key: ObjectKey(game),
+            session: game.session,
+            onPause: status == GameStatus.playing ? _flow.pause : null,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onHorizontalDragStart: _onDragStart,
+              onHorizontalDragUpdate: _onDragUpdate,
+              child: GameWidget<SharifRushGame>(game: game),
+            ),
           ),
-        ),
-        if (status == GameStatus.paused) _pauseMenu(),
-        if (status == GameStatus.gameOver) _gameOverMenu(game),
-      ],
+          if (status == GameStatus.paused) _pauseMenu(),
+          if (status == GameStatus.gameOver) _gameOverMenu(game),
+        ],
+      ),
+    );
+  }
+
+  /// Animate only the incoming screen. An outgoing game is removed immediately
+  /// instead of keeping a disposed game/session alive during a crossfade.
+  /// The key stays the same when pausing or resuming the same run.
+  Widget _enterScreen(
+    BuildContext context,
+    Key key,
+    Widget child, {
+    bool slide = false,
+  }) {
+    final reduceMotion = MediaQuery.of(context).disableAnimations;
+    return TweenAnimationBuilder<double>(
+      key: key,
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: slide
+            ? Transform.translate(
+                offset: Offset(0, (1 - value) * 8),
+                child: child,
+              )
+            : child,
+      ),
     );
   }
 
@@ -147,12 +209,12 @@ class _SharifRushAppState extends State<SharifRushApp>
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(24, 22, 24, 18),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 22, 24, 18),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          FittedBox(
+                          const FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
                             child: Text.rich(
@@ -175,14 +237,26 @@ class _SharifRushAppState extends State<SharifRushApp>
                               semanticsLabel: 'Sharif Rush',
                             ),
                           ),
-                          SizedBox(height: 8),
-                          Text(
-                            'Sharif University of Technology, Tehran',
-                            style: TextStyle(
-                              color: RushUi.muted,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w500,
-                            ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              const Expanded(
+                                child: Text(
+                                  'Sharif University of Technology, Tehran',
+                                  style: TextStyle(
+                                    color: RushUi.muted,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                tooltip: 'How to play',
+                                color: RushUi.muted,
+                                onPressed: () => _showGuide(context),
+                                icon: const Icon(Icons.help_outline, size: 22),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -224,16 +298,6 @@ class _SharifRushAppState extends State<SharifRushApp>
                               ],
                             ),
                           ),
-                          const SizedBox(height: 12),
-                          const Text(
-                            'Swipe left or right to dodge obstacles and collect items.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: RushUi.muted,
-                              fontSize: 13,
-                              height: 1.4,
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -244,6 +308,29 @@ class _SharifRushAppState extends State<SharifRushApp>
           ),
         );
       },
+    );
+  }
+
+  void _showGuide(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: RushUi.ink,
+        title: const Text('How to play'),
+        content: const Text(
+          'Swipe left or right to switch lanes. Avoid obstacles, collect '
+          'items for coins, and pick up a shield to block one hit. '
+          'You have three lives.',
+          style: TextStyle(color: RushUi.paper, height: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            style: TextButton.styleFrom(minimumSize: const Size(88, 48)),
+            child: const Text('Got it'),
+          ),
+        ],
+      ),
     );
   }
 
