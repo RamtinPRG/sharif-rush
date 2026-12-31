@@ -36,18 +36,19 @@ Check the actual release (not just the debug build), including airplane mode.
 ## 2. Record and upload the demonstration
 
 Record the phone/emulator display in MP4 format and edit the recording to
-60 seconds or less. Record longer gameplay first if necessary; trim idle
-moments without misrepresenting gameplay. Suggested sequence:
+60 seconds or less. Earn enough coins before recording the store purchase. Record longer gameplay
+first if necessary; trim idle moments without misrepresenting gameplay. Suggested sequence:
 
 | Time | Show |
 | --- | --- |
-| 0–5s | Main menu, Play. |
-| 5–15s | Swipe left/right between lanes, dodge obstacles. |
-| 15–23s | Collect an item and show the increase in coins. |
-| 23–31s | Hit an obstacle, show decreased lives and blinking. |
-| 31–40s | Pause, wait briefly, and resume. |
-| 40–49s | Optional: collect a shield or show it blocking damage. |
-| 49–60s | Game over, final score, coins and restart or main menu. |
+| 0–8s | Launcher icon, main menu, open Store and buy/equip an outfit with previously earned coins. |
+| 8–17s | Play, swipe left/right and jump over an obstacle; show the guard following. |
+| 17–24s | Collect an item and show the increase in coins. |
+| 24–32s | Hit an obstacle, show decreased lives and blinking. |
+| 32–39s | Pause, wait briefly, and resume. |
+| 39–46s | Optional: collect a shield or show it blocking damage. |
+| 46–55s | Game over and final score, coins and restart or main menu. |
+| 55–60s | Show the selected character and banked coins on the menu. |
 
 Upload the MP4 to a service the grader can access. Copy the actual accessible
 link into `links.txt` in the output directory, replacing the placeholder.

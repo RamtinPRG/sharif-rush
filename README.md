@@ -199,6 +199,9 @@ The title screen uses the same overhead scene and sprites as gameplay,
 with a flat scoreboard and consistent pause and results panels. Audio is
 supported on Android; the game remains playable without audio.
 
+The Android launcher uses custom overhead runner artwork with standard
+density variants and an adaptive icon on Android 8.0 and later.
+
 ## Acceptance checks
 
 Run the automated tests and complete the device checks in

@@ -88,3 +88,11 @@ No new art, fonts or external UI assets are required.
   overhead runner style as reference. No existing game characters or
   third-party art used. The default Student and pursuing guard retain the
   original overhead running atlas.
+
+## Launcher icon
+
+The custom Android launcher artwork was generated for Sharif Rush with
+[ChatGPT image generation](https://chatgpt.com/) using the project's own
+overhead Student sprite as a visual reference. The artwork is bundled in
+Android resources at the five standard launcher densities and as an adaptive
+icon for Android 8.0 and later. No third-party artwork or logo is included.

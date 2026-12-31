@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reserve the outside of the adaptive icon layer for mask/parallax motion.
+     The art's main character stays inside the visible central region. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/launcher_art"
+    android:inset="12dp" />

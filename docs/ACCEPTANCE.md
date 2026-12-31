@@ -19,6 +19,8 @@ flutter build apk --release
 - [ ] All tests pass, including the collision integration tests and seeded
   two-minute spawn simulation.
 - [ ] Release APK builds and installs successfully.
+- [ ] The launcher shows the custom Sharif Rush icon (not the Flutter logo),
+  with the student and backpack intact under round or rounded-square masks.
 
 ## Device checks
 
