@@ -6,6 +6,7 @@ stylized Sharif University campus while a campus security guard follows behind.
 
 ## How to play
 
+- Open **Store** to buy and equip cosmetic characters using earned coins.
 - Tap **Play** to begin in the center lane with three lives. The help icon
   on the title screen opens the quick control guide.
 - Swipe left or right to move one lane. Repeated swipes cannot move the runner
@@ -23,6 +24,26 @@ stylized Sharif University campus while a campus security guard follows behind.
 The score measures distance, not coins. The game-over screen displays the final
 score and earned coins, and the menu displays the permanent best score and coin
 balance. Ending or explicitly abandoning a run banks its earnings exactly once.
+
+## Character store
+
+All five characters use identical movement, jump mechanics and hitboxes.
+The Student is permanently free and selected on a fresh install. Purchases
+use previously banked in-game coins only, unlock the character permanently,
+and equip it immediately. Previously unlocked characters can be equipped
+for free. The title vignette and next run display the selected character.
+
+| Character | Outfit | Coins |
+| --- | --- | ---: |
+| Student | Blue hoodie, yellow backpack | Free |
+| Athlete | Burgundy varsity jacket | 150 |
+| Scholar | Teal hijab, cream coat | 350 |
+| Hacker | Charcoal techwear, cyan accents | 650 |
+| Explorer | Orange vest, tan bucket hat | 1000 |
+
+The shop stays in the menu state, so title music continues. It can be
+dismissed with its back arrow or the device Back gesture. No real-money
+purchases, external services or network access are required.
 
 ## Build and run
 
@@ -55,7 +76,7 @@ fetch build dependencies, but not to play the installed game.
 | `lib/main.dart` | Load the permanent profile and launch the app. |
 | `lib/app/` | Four game states, transitions, HUD, menus and swipe gestures. |
 | `lib/game/sharif_rush_game.dart` | Flame lifecycle, component updates and simulation loop. |
-| `lib/game/core/` | Lane movement, jump motion, geometry, speed, run state and profile model. |
+| `lib/game/core/` | Lane movement, jump motion, geometry, run state, profile and character catalog. |
 | `lib/game/systems/` | Collision resolution, controlled random spawning and difficulty. |
 | `lib/game/components/` | Player, chaser, track, scenery, hazards, collectibles and effects. |
 | `lib/game/art/` | Shared local sprite loading and rendering helpers. |
@@ -150,7 +171,11 @@ the old game. While paused, the engine and simulation are stopped, including
 the invulnerability timer, distance, difficulty and spawn schedule.
 
 `ProfileStore` uses SharedPreferences to store best score and total coins
-together in a JSON record under `sharif_rush.profile.v1`. Saves are serialized
+together with unlocked character IDs and the equipped character in a JSON
+record under `sharif_rush.profile.v1`. Old profiles retain their score and coins;
+the original Student is the default when no valid selection is stored.
+Purchases, equipment changes and completed runs save the entire profile.
+Saves are serialized
 and a failed write produces a warning instead of preventing play. Temporary
 run data is not persisted; an in-progress run killed by the operating system
 is not restored.

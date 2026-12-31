@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sharif_rush/app/sharif_rush_app.dart';
 import 'package:sharif_rush/game/core/player_profile.dart';
+import 'package:sharif_rush/game/core/runner_character.dart';
 import 'package:sharif_rush/game/sharif_rush_game.dart';
 
 void main() {
@@ -117,6 +118,70 @@ void main() {
     expect(game.movement.targetLane, 2);
     await swipe(const Offset(0, 1));
     expect(game.movement.targetLane, 2);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Store purchases equip a character and update the balance', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const SharifRushApp(initialProfile: PlayerProfile(totalCoins: 200)),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Store'));
+    await tester.tap(find.text('Store'));
+    await tester.pumpAndSettle();
+    expect(find.text('Characters'), findsOneWidget);
+    expect(_metric(tester, 'store-balance'), '200');
+    expect(find.text('Selected'), findsOneWidget);
+
+    final buyAthlete = find.byKey(const ValueKey('buy-athlete'));
+    await tester.ensureVisible(buyAthlete);
+    await tester.tap(buyAthlete);
+    await tester.pumpAndSettle();
+    expect(_metric(tester, 'store-balance'), '50');
+    expect(buyAthlete, findsNothing);
+    final scholar = tester.widget<ElevatedButton>(
+      find.byKey(const ValueKey('buy-scholar')),
+    );
+    expect(scholar.onPressed, isNull);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(_metric(tester, 'menu-total-coins'), '50');
+    await tester.ensureVisible(find.text('Play'));
+    await tester.tap(find.text('Play'));
+    await tester.pump();
+    await tester.pump();
+    final game = tester
+        .widget<GameWidget<SharifRushGame>>(
+          find.byType(GameWidget<SharifRushGame>),
+        )
+        .game!;
+    expect(game.character, RunnerCharacter.athlete);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Store fits a narrow portrait viewport and scrolls', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(260, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const SharifRushApp());
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Store'));
+    await tester.tap(find.text('Store'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Explorer'),
+      180,
+      scrollable: find.byType(Scrollable),
+    );
+    expect(find.text('Explorer'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

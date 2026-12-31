@@ -78,3 +78,13 @@ No third-party game artwork was used for this redesign.
 The refined title screen now reuses the overhead ground, runner and item
 textures directly. The former gateway illustration remains a development asset.
 No new art, fonts or external UI assets are required.
+
+## Character store artwork
+
+- `runner_outfits.png`: original transparent 1024 × 1536 spritesheet,
+  four running poses each for the Athlete, Scholar, Hacker and Explorer.
+  Generated specifically for Sharif Rush with
+  [ChatGPT image generation](https://chatgpt.com/) using the project's own
+  overhead runner style as reference. No existing game characters or
+  third-party art used. The default Student and pursuing guard retain the
+  original overhead running atlas.

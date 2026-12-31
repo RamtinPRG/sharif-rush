@@ -17,18 +17,20 @@ import 'components/track_component.dart';
 import 'core/jump_motion.dart';
 import 'core/lane_movement.dart';
 import 'core/run_session.dart';
+import 'core/runner_character.dart';
 import 'core/world_motion.dart';
 import 'systems/collision_system.dart';
 import 'systems/spawn_system.dart';
 
 /// The root of the Flame component tree and the game's update/render loop.
 class SharifRushGame extends FlameGame {
-  SharifRushGame() {
+  SharifRushGame({this.character = RunnerCharacter.student}) {
     // Application lifecycle is owned by GameFlowController and the Flutter
     // observer. Do not let Flame independently auto-resume on foreground.
     pauseWhenBackgrounded = false;
   }
 
+  final RunnerCharacter character;
   final LaneMovement movement = LaneMovement();
   final JumpMotion jump = JumpMotion();
   final WorldMotion motion = WorldMotion();
@@ -59,7 +61,10 @@ class SharifRushGame extends FlameGame {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    art = await CampusArt.load((path) => images.load(path));
+    art = await CampusArt.load(
+      (path) => images.load(path),
+      character: character,
+    );
     player = PlayerComponent(
       movement,
       session,

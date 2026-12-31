@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../game/core/game_status.dart';
 import '../game/core/player_profile.dart';
+import '../game/core/runner_character.dart';
 import '../game/sharif_rush_game.dart';
 
 /// Owns the current run and all application-level state transitions.
@@ -76,8 +77,28 @@ class GameFlowController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool purchaseCharacter(RunnerCharacter character) {
+    if (_status != GameStatus.menu) return false;
+    final updated = _profile.purchaseCharacter(character);
+    if (updated == null) return false;
+    _profile = updated;
+    _persistCurrentProfile();
+    notifyListeners();
+    return true;
+  }
+
+  bool equipCharacter(RunnerCharacter character) {
+    if (_status != GameStatus.menu) return false;
+    final updated = _profile.equipCharacter(character);
+    if (updated == null) return false;
+    _profile = updated;
+    _persistCurrentProfile();
+    notifyListeners();
+    return true;
+  }
+
   void _createRun() {
-    _game = SharifRushGame();
+    _game = SharifRushGame(character: _profile.selectedCharacter);
     _runRecorded = false;
     _game!.session.addListener(_onSessionChanged);
     _status = GameStatus.playing;
@@ -103,6 +124,10 @@ class GameFlowController extends ChangeNotifier {
       score: game.session.score,
       coins: game.session.coins,
     );
+    _persistCurrentProfile();
+  }
+
+  void _persistCurrentProfile() {
     final persist = _persistProfile;
     if (persist != null) unawaited(_saveProfile(persist, _profile));
   }

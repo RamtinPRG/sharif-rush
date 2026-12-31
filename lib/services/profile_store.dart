@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/core/player_profile.dart';
+import '../game/core/runner_character.dart';
 
 /// Local persistence for permanent player data (not temporary run state).
 class ProfileStore {
@@ -27,6 +28,10 @@ class ProfileStore {
       return PlayerProfile(
         bestScore: _nonNegativeInt(decoded['bestScore']),
         totalCoins: _nonNegativeInt(decoded['totalCoins']),
+        unlockedMask: _unlockedMask(decoded['unlockedCharacters']),
+        selectedCharacter:
+            RunnerCharacter.fromId(decoded['selectedCharacter']) ??
+            RunnerCharacter.student,
       );
     } on FormatException {
       return const PlayerProfile();
@@ -37,12 +42,27 @@ class ProfileStore {
     return value is int && value >= 0 ? value : 0;
   }
 
+  static int _unlockedMask(Object? value) {
+    var mask = 1 << RunnerCharacter.student.index;
+    if (value is List) {
+      for (final id in value) {
+        final character = RunnerCharacter.fromId(id);
+        if (character != null) mask |= 1 << character.index;
+      }
+    }
+    return mask;
+  }
+
   Future<void> save(PlayerProfile profile) {
     // One encoded record prevents mixing the score and coins from
     // different runs. Serialize writes so the latest snapshot wins.
     final payload = jsonEncode({
       'bestScore': profile.bestScore,
       'totalCoins': profile.totalCoins,
+      'unlockedCharacters': [
+        for (final character in profile.unlockedCharacters) character.id,
+      ],
+      'selectedCharacter': profile.selectedCharacter.id,
     });
 
     final write = _pending.then<void>((_) async {

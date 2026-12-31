@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sharif_rush/game/art/campus_art.dart';
 import 'package:sharif_rush/game/core/item_types.dart';
+import 'package:sharif_rush/game/core/runner_character.dart';
 
 void main() {
   test(
@@ -25,6 +26,7 @@ void main() {
       ...CampusArt.names,
       CampusArt.legacyRunAtlasName,
       CampusArt.runAtlasName,
+      RunnerArtLayout.outfitAtlasName,
       CampusArt.itemAtlasName,
       CampusArt.groundAssetName,
       CampusArt.menuAssetName,
@@ -38,7 +40,31 @@ void main() {
         reason: name,
       );
     }
-    expect(assets.toSet(), hasLength(21));
+    expect(assets.toSet(), hasLength(22));
+  });
+
+  test('Every new character has four non-overlapping in-bounds frames', () {
+    final bytes = File(
+      'assets/images/campus/${RunnerArtLayout.outfitAtlasName}.png',
+    ).readAsBytesSync();
+    final header = ByteData.sublistView(bytes);
+    expect(header.getUint32(16), 1024);
+    expect(header.getUint32(20), 1536);
+    final rects = [
+      for (final character in RunnerCharacter.values.skip(1))
+        ...RunnerArtLayout.frameRects(character),
+    ];
+    expect(rects, hasLength(16));
+    for (var i = 0; i < rects.length; i++) {
+      final rect = rects[i];
+      expect(rect.left, greaterThanOrEqualTo(0));
+      expect(rect.top, greaterThanOrEqualTo(0));
+      expect(rect.right, lessThanOrEqualTo(1024));
+      expect(rect.bottom, lessThanOrEqualTo(1536));
+      for (var j = 0; j < i; j++) {
+        expect(rect.overlaps(rects[j]), isFalse);
+      }
+    }
   });
 
   test('Running atlas has the documented dimensions and eight cells', () {

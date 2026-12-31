@@ -1,12 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../game/art/campus_art.dart';
+import '../game/core/runner_character.dart';
+
 /// A static vignette made from the same textures as the playable world.
 /// The title screen therefore introduces the actual overhead visual style,
 /// rather than using a separate splash illustration or loading another game.
 class CampusTitleArt extends StatelessWidget {
-  const CampusTitleArt({super.key, required this.height});
+  const CampusTitleArt({
+    super.key,
+    required this.height,
+    this.character = RunnerCharacter.student,
+  });
 
   final double height;
+  final RunnerCharacter character;
 
   @override
   Widget build(BuildContext context) {
@@ -46,9 +54,9 @@ class CampusTitleArt extends StatelessWidget {
                 x: w * 0.50,
                 y: height * 0.69,
                 width: 70 * scale,
-                crop: const Rect.fromLTWH(22, 16, 340, 480),
-                atlas: 'run_cycle_overhead',
-                atlasSize: const Size(1536, 1024),
+                crop: RunnerArtLayout.frameRects(character).first,
+                atlas: RunnerArtLayout.atlasName(character),
+                atlasSize: RunnerArtLayout.atlasSize(character),
                 shadow: true,
               ),
             ],

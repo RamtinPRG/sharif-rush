@@ -10,6 +10,7 @@ import '../services/game_audio.dart';
 import '../services/music_director.dart';
 import '../services/profile_store.dart';
 import 'campus_title_art.dart';
+import 'character_store.dart';
 import 'game_flow_controller.dart';
 import 'game_menu_panel.dart';
 import 'run_hud.dart';
@@ -266,7 +267,10 @@ class _SharifRushAppState extends State<SharifRushApp>
                         ],
                       ),
                     ),
-                    CampusTitleArt(height: artHeight),
+                    CampusTitleArt(
+                      height: artHeight,
+                      character: _flow.profile.selectedCharacter,
+                    ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 20, 24, 22),
                       child: Column(
@@ -302,6 +306,15 @@ class _SharifRushAppState extends State<SharifRushApp>
                                 Text('Play'),
                               ],
                             ),
+                          ),
+                          const SizedBox(height: 10),
+                          OutlinedButton(
+                            onPressed: () => Navigator.of(context).push<void>(
+                              MaterialPageRoute<void>(
+                                builder: (_) => CharacterStore(flow: _flow),
+                              ),
+                            ),
+                            child: const Text('Store'),
                           ),
                         ],
                       ),

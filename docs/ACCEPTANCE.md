@@ -24,6 +24,11 @@ flutter build apk --release
 
 | Done | Scenario | Expected result |
 | --- | --- | --- |
+| [ ] | Open Store on a fresh profile | Five characters; Student selected and other characters locked, balance zero. |
+| [ ] | Bank enough coins, then buy a character | Exact price deducted once, character unlocked and equipped; other locked characters cannot be bought without enough coins. |
+| [ ] | Equip Student and then a previously purchased character | Selection changes for free, menu preview and next run match selected character. |
+| [ ] | Finish a run and close/reopen the app after a purchase | Ownership, selected character, score and remaining coins persist. |
+| [ ] | Open Store, scroll on a narrow phone, press Back | All five character tiles are reachable, buttons fit, menu music continues and Back returns to the title. |
 | [ ] | Launch and tap Play | Portrait campus track, three lives, zero coins; score starts at zero and rises during play. |
 | [ ] | Swipe left and right | One lane transition per gesture; player starts in center. |
 | [ ] | Swipe up | Runner jumps once without changing lanes; grows at the apex and returns to ground size. |
@@ -59,7 +64,7 @@ flutter build apk --release
 ## Visual polish regression checks
 
 - [ ] The overhead title vignette loads and the Play button fits a narrow screen.
-- [ ] Both characters cycle through four different poses without clipping,
+- [ ] All five selectable runners and the guard cycle through four different poses without clipping,
   unintended position jumps, or changing their collision geometry.
 - [ ] Visual frames, moving scenery and feedback freeze immediately on pause
   and continue from their former position on resume.

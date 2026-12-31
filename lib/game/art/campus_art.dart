@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flame/components.dart';
 
 import '../core/item_types.dart';
+import '../core/runner_character.dart';
 
 /// The shared, preloaded original sprite collection for a run.
 class CampusArt {
@@ -46,12 +47,15 @@ class CampusArt {
   final Map<String, Sprite> _sprites;
 
   static Future<CampusArt> load(
-    Future<Image> Function(String) loadImage,
-  ) async {
+    Future<Image> Function(String) loadImage, {
+    RunnerCharacter character = RunnerCharacter.student,
+  }) async {
     final textures = await Future.wait([
       loadImage('campus/$runAtlasName.png'),
       loadImage('campus/$itemAtlasName.png'),
       loadImage('campus/$groundAssetName.png'),
+      if (!character.isDefault)
+        loadImage('campus/${RunnerArtLayout.outfitAtlasName}.png'),
     ]);
     final atlas = textures[0];
     final items = textures[1];
@@ -63,18 +67,21 @@ class CampusArt {
           srcSize: Vector2(entry.value.width, entry.value.height),
         ),
     };
-    List<Sprite> frames({required bool chaser}) => List.unmodifiable([
-      for (final rect in RunCycle.frameRects(chaser: chaser))
+    List<Sprite> frames(Image image, List<Rect> rects) => List.unmodifiable([
+      for (final rect in rects)
         Sprite(
-          atlas,
+          image,
           srcPosition: Vector2(rect.left, rect.top),
           srcSize: Vector2(rect.width, rect.height),
         ),
     ]);
     return CampusArt._(
       sprites,
-      frames(chaser: false),
-      frames(chaser: true),
+      frames(
+        character.isDefault ? atlas : textures[3],
+        RunnerArtLayout.frameRects(character),
+      ),
+      frames(atlas, RunCycle.frameRects(chaser: true)),
       textures[2],
     );
   }
@@ -118,6 +125,28 @@ class RunCycle {
     for (var column = 0; column < frameCount; column++)
       Rect.fromLTWH(column * 384.0 + 22, (chaser ? 512.0 : 0.0) + 16, 340, 480),
   ];
+}
+
+/// Shared crop definitions for Flame gameplay and Flutter shop previews.
+/// The four non-default characters occupy successive rows of a 4×4 atlas.
+abstract final class RunnerArtLayout {
+  static const outfitAtlasName = 'runner_outfits';
+  static const outfitAtlasSize = Size(1024, 1536);
+
+  static String atlasName(RunnerCharacter character) =>
+      character.isDefault ? CampusArt.runAtlasName : outfitAtlasName;
+
+  static Size atlasSize(RunnerCharacter character) =>
+      character.isDefault ? const Size(1536, 1024) : outfitAtlasSize;
+
+  static List<Rect> frameRects(RunnerCharacter character) {
+    if (character.isDefault) return RunCycle.frameRects(chaser: false);
+    final row = character.index - 1;
+    return [
+      for (var column = 0; column < RunCycle.frameCount; column++)
+        Rect.fromLTWH(column * 256.0 + 8, row * 384.0 + 16, 240, 360),
+    ];
+  }
 }
 
 /// Tight, non-overlapping crops of the 1254 x 1254 overhead item atlas.
